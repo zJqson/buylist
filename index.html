@@ -10,17 +10,17 @@
   <style>
     :root {
       --bg: #f5f5f2; --surface: #ffffff; --checked: #eff7f1; --text: #16181a; --muted: #525960; --border: #dcdcd6;
-      --border-on: #86c99b; --accent: #15803d; --accent-text: #ffffff; --best: #e7f6ec; --check: #8a9299; --focus: #2563eb; --danger: #b91c1c;
+      --border-on: #86c99b; --accent: #15803d; --accent-text: #ffffff; --best: #e7f6ec; --check: #8a9299; --focus: #2563eb; --danger: #b91c1c; --shade: rgba(0, 0, 0, .22);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #111315; --surface: #1b1f23; --checked: #15241b; --text: #f3f5f7; --muted: #adb5bd; --border: #2e343b;
-        --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa; --danger: #f87171;
+        --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa; --danger: #f87171; --shade: rgba(0, 0, 0, .7);
       }
     }
     :root[data-theme="dark"] {
       --bg: #111315; --surface: #1b1f23; --checked: #15241b; --text: #f3f5f7; --muted: #adb5bd; --border: #2e343b;
-      --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa; --danger: #f87171;
+      --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa; --danger: #f87171; --shade: rgba(0, 0, 0, .7);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -51,12 +51,11 @@
     .pick img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
     .msg { margin: 0; font-size: .9rem; color: var(--muted); }
     ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-    .item { border: 2px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; overflow: clip; }   /* clip: the big view can stick */
-    .item.on { border-color: var(--border-on); background: var(--checked); }
+    .item { --card: var(--surface); border: 2px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; }
+    .item.on { --card: var(--checked); border-color: var(--border-on); }
     .head { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-    .stage { position: sticky; top: 0; z-index: 3; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-    .item.on .stage { background: var(--checked); }
-    .media { position: relative; height: clamp(160px, min(62vw, 30vh), 340px); background: #fff; }
+    .stage { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .media { position: relative; height: clamp(150px, min(56vw, 28vh), 320px); background: #fff; }
     .media video, .media img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .media img { padding: 8px; }
     .media [hidden] { display: none; }
@@ -83,17 +82,24 @@
     .item.on .box { background: var(--accent); border-color: var(--accent); }
     .item.on .box svg { opacity: 1; }
     input.tick:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .edits { display: flex; gap: 8px; padding: 0 12px 8px; flex-wrap: wrap; }
+    .edits { display: flex; gap: 6px; padding: 0 12px 8px; }
+    .edits button.tool { flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 5px; font-size: .92rem; line-height: 1.15; }
     .editbox { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
     .chosen { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--accent); font-weight: 800; }
     .best { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; background: var(--best); font-size: .95rem; font-weight: 600; }
     .tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .tip { margin: 0 14px 6px; font-size: .82rem; color: var(--muted); }
-    details { padding: 0 10px 8px; }
+    details { padding: 0 10px 10px; }
     summary { cursor: pointer; padding: 8px 4px; font-weight: 700; font-size: .95rem; color: var(--muted); }
-    ul.rows { list-style: none; margin: 0; padding: 0; }
+    /* The store list is its own scroll box: a swipe on it moves only the list, a swipe outside moves only the page. */
+    ul.rows { list-style: none; margin: 0; padding: 0 4px; border: 1.5px solid var(--border); border-radius: 12px; overflow-y: auto; overflow-x: hidden;
+      overscroll-behavior: contain; max-height: clamp(170px, 46vh, 460px); max-height: clamp(170px, 46svh, 460px);
+      background: linear-gradient(var(--card) 30%, transparent) top, linear-gradient(transparent, var(--card) 70%) bottom,
+        radial-gradient(farthest-side at 50% 0, var(--shade), transparent) top, radial-gradient(farthest-side at 50% 100%, var(--shade), transparent) bottom;
+      background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
+    ul.rows li:first-child { border-top: 0; }
     ul.rows li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding: 7px 4px; border-top: 1px solid var(--border); }
-    ul.rows li.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; scroll-margin-top: 50vh; }
+    ul.rows li.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     ul.rows li.star { background: var(--best); border-radius: 10px; }
     ul.rows li.sel { box-shadow: inset 0 0 0 2.5px var(--accent); border-radius: 10px; }
     ul.rows li.also { border-top-style: dashed; }
@@ -103,6 +109,7 @@
     ul.rows li.also .thumb { margin-left: 12px; }
     ul.rows li.also .pic { width: 40px; height: 40px; }
     .store { font-weight: 700; }
+    ul.rows li.also .store { font-size: .84rem; color: var(--muted); }
     .prod { font-size: .84rem; color: var(--muted); overflow-wrap: break-word; }
     .price { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .per { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
@@ -146,6 +153,7 @@
     </form>
 
     <ul class="list" id="list" aria-label="Shopping items"></ul>
+    <section class="panel" id="archived" hidden></section>
     <section class="panel" id="removed" hidden></section>
     <noscript><p>Turn on JavaScript to show the list.</p></noscript>
     <footer>
@@ -249,10 +257,16 @@
       node.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === node) { e.preventDefault(); fn(); } });
     }
     var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData);
-    function keepVisible(box) {
-      var r = box.getBoundingClientRect();
-      if (r.top < -24) window.scrollBy({ top: r.top, behavior: "smooth" });
-      else if (r.top > window.innerHeight - 100) box.scrollIntoView({ block: "start", behavior: "smooth" });
+    function keepVisible(box) {          // move the page only when most of the big view is off the screen
+      var r = box.getBoundingClientRect(), h = window.innerHeight, seen = Math.min(r.bottom, h) - Math.max(r.top, 0);
+      if (seen < r.height * 0.6) window.scrollBy({ top: r.top < 0 ? r.top - 4 : Math.min(r.top - 4, r.bottom - h + 4), behavior: "smooth" });
+    }
+    function reveal(row, smooth) {       // scroll a store list (only the list, never the page) until this row shows
+      var ul = row && row.parentNode;
+      if (!ul || ul.scrollHeight <= ul.clientHeight) return;
+      var top = row.getBoundingClientRect().top - ul.getBoundingClientRect().top - ul.clientTop;
+      if (top >= 0 && top + row.offsetHeight <= ul.clientHeight) return;
+      ul.scrollTo({ top: ul.scrollTop + top - Math.max(0, (ul.clientHeight - row.offsetHeight) / 3), behavior: smooth ? "smooth" : "auto" });
     }
     function perText(p) { return money(p.per) + (p.unit === "each" ? " each" : "/100\u00a0" + p.unit); }
     function pickButton(name, row, on, small) {
@@ -366,7 +380,7 @@
         }
         li.appendChild(thumb);
         var left = el("div");
-        if (!also) left.appendChild(el("div", "store", p.store));
+        left.appendChild(el("div", "store", p.store));   // every row: in the scroll box the first one may be out of view
         if (on) left.appendChild(el("span", "badge", "\u2605 Jason's pick"));
         if (p.none) {
           left.appendChild(el("div", "prod", p.none));
@@ -407,12 +421,11 @@
       var state = { visible: false, chosenKey: chosen ? rowKey(chosen) : "", rows: {} };
       var start = prices.filter(function (r) { return rowKey(r) === shown[v.name]; })[0] || startRow(v, chosen);
       var stage = bigView(v, state);
-      if (start) li.appendChild(stage.el);
       function mark(key) { Object.keys(state.rows).forEach(function (k) { state.rows[k].classList.toggle("sel", k === key); }); }
       function go(row, byTap) {
         shown[v.name] = rowKey(row);
         stage.show(row, byTap); mark(rowKey(row));
-        if (byTap) keepVisible(stage.el);
+        if (byTap) { keepVisible(stage.el); reveal(state.rows[rowKey(row)], true); }
       }
 
       if (editing) li.appendChild(editControls(item, li));
@@ -438,10 +451,13 @@
         li.appendChild(lp);
       }
       if (v.tip) li.appendChild(el("p", "tip", v.tip));
+      if (start) li.appendChild(stage.el);
+      var listBox = null;
       if (prices.length) {
         var det = el("details"); det.open = true;
-        det.appendChild(el("summary", "", "All prices (t\u1ea5t c\u1ea3 gi\u00e1): tap one to see it above"));
-        det.appendChild(priceList(v.name, prices, best, state, go));
+        det.appendChild(el("summary", "", (prices.length > 1 ? "All " + prices.length + " prices" : "Price") + " (t\u1ea5t c\u1ea3 gi\u00e1): swipe the box, tap one to see it above"));
+        listBox = priceList(v.name, prices, best, state, go);
+        det.appendChild(listBox);
         li.appendChild(det);
       } else {
         li.appendChild(el("p", "noprices", "No prices yet (ch\u01b0a c\u00f3 gi\u00e1)."));
@@ -454,15 +470,22 @@
       });
       sync();
       rows.push({ input: input, sync: sync });
-      cards[v.name] = { prices: prices, go: go, chosen: chosen };
+      cards[v.name] = { prices: prices, go: go, chosen: chosen, list: listBox, first: start && state.rows[rowKey(start)] };
       return li;
     }
 
-    function render() {
+    function render(fresh) {
       if (observer) observer.disconnect();
+      var tops = {};                                    // a redraw keeps each store list where it was (not after a new sort)
+      if (!fresh) Object.keys(cards).forEach(function (n) { if (cards[n].list) tops[n] = cards[n].list.scrollTop; });
       stages = []; rows = []; cards = {};
       list.textContent = "";
       listItems().forEach(function (item, i) { list.appendChild(card(item, i)); });
+      Object.keys(cards).forEach(function (n) {
+        var c = cards[n];
+        if (!c.list) return;
+        if (tops[n] !== undefined) c.list.scrollTop = tops[n]; else if (!fresh) reveal(c.first);
+      });
       summary();
       if ("IntersectionObserver" in window && stages.length) {
         observer = new IntersectionObserver(function (entries) {
@@ -477,7 +500,7 @@
       $("credit").textContent = "Pictures: each store's own website. " + (Object.keys(VIDEOS).length ? "Videos made with Meta AI from those pictures. " : "") +
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
-      renderRemoved();
+      renderHidden();
     }
 
     function clearTicks() {
@@ -491,7 +514,7 @@
       sortMode = mode === "value" || mode === "price" ? mode : "store";
       store("buylist-sort", sortMode);
       sortButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode)); });
-      render();
+      render(true);
       return sortMode;
     }
     sortButtons.forEach(function (b) {
@@ -552,16 +575,25 @@
       return row;
     }
     function clone(x) { return JSON.parse(JSON.stringify(x)); }
-    function state() { return { items: clone(listItems()), removed: clone((remote && remote.removed) || []) }; }
+    function state() { return { items: clone(listItems()), removed: clone((remote && remote.removed) || []), archived: clone((remote && remote.archived) || []) }; }
     function save(next, done) {
       if (!fb) { say("Editing is not set up."); return Promise.reject(new Error("no database")); }
       say("Saving...");
       var history = ((remote && remote.log) || []).slice(-49).concat([{ at: new Date().toISOString(), what: done || "saved" }]);
-      return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), log: history, updated: fb.fs.serverTimestamp() })
+      return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), archived: next.archived, log: history, updated: fb.fs.serverTimestamp() })
         .then(function () { next.log = history; remote = next; render(); say(done || "Saved. Everyone sees it now."); })
         .catch(function (e) { say(e.code === "permission-denied" ? "This Google account may not change the list." : "Not saved: " + e.message); throw e; });
     }
     function indexOfName(items, name) { for (var i = 0; i < items.length; i++) if (items[i].name.toLowerCase() === String(name).toLowerCase()) return i; return -1; }
+    function putBack(s, from, name, verb) {                    // from "archived" or "removed": back to where it was
+      var i = indexOfName(s[from], name);
+      if (i < 0) return Promise.reject(new Error("not " + from + ": " + name));
+      if (indexOfName(s.items, s[from][i].name) >= 0) return Promise.reject(new Error(s[from][i].name + " is already on the list"));
+      var item = s[from].splice(i, 1)[0], at = typeof item.pos === "number" ? item.pos : s.items.length;
+      delete item.pos;
+      s.items.splice(Math.min(at, s.items.length), 0, item);
+      return save(s, item.name + verb);
+    }
 
     var edit = {
       list: function () { return listItems().map(function (i) { return { name: i.name, vi: i.vi, image: i.image }; }); },
@@ -570,6 +602,8 @@
         var s = state();
         if (!name) return Promise.reject(new Error("a name is needed"));
         if (indexOfName(s.items, name) >= 0) return Promise.reject(new Error(name + " is already on the list"));
+        var old = indexOfName(s.archived, name);
+        if (old >= 0) return putBack(s, "archived", name, " was in the archive: it is back.");
         var b = book(name);
         var item = { name: name, vi: String(vi || "").trim(), book: b ? b.name : "", image: "", imageStore: "", added: new Date().toLocaleDateString("en-CA") };
         if (https(url)) item.image = url;
@@ -580,16 +614,21 @@
       remove: function (name) {
         var s = state(), i = indexOfName(s.items, name);
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
-        s.removed.push(s.items.splice(i, 1)[0]);
-        return save(s, name + " removed.");
+        var gone = s.items.splice(i, 1)[0];
+        gone.pos = i;
+        s.removed.push(gone);
+        return save(s, gone.name + " removed. Bring it back at the bottom of the page.");
       },
-      restore: function (name) {
-        var s = state(), i = indexOfName(s.removed, name);
-        if (i < 0) return Promise.reject(new Error("not removed: " + name));
-        var item = s.removed.splice(i, 1)[0];
-        if (indexOfName(s.items, item.name) < 0) s.items.push(item);
-        return save(s, item.name + " is back.");
+      archive: function (name) {                         // hidden from the list but kept, with its pick
+        var s = state(), i = indexOfName(s.items, name);
+        if (i < 0) return Promise.reject(new Error("not on the list: " + name));
+        var kept = s.items.splice(i, 1)[0];
+        kept.pos = i;
+        s.archived.push(kept);
+        return save(s, kept.name + " archived. Bring it back at the bottom of the page.");
       },
+      unarchive: function (name) { return putBack(state(), "archived", name, " is back on the list."); },
+      restore: function (name) { return putBack(state(), "removed", name, " is back on the list."); },
       rename: function (name, newName, vi) {
         var s = state(), i = indexOfName(s.items, name);
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
@@ -638,6 +677,7 @@
     };
     edit.picks = function () { return listItems().filter(function (i) { return i.pick; }).map(function (i) { return { name: i.name, store: i.pick.store, product: i.pick.product }; }); };
     edit.history = function () { return (remote && remote.log) || []; };
+    edit.archived = function () { return ((remote && remote.archived) || []).map(function (i) { return i.name; }); };
     edit.theme = setTheme;
     edit.clearTicks = clearTicks;
     edit.sort = setSort;
@@ -646,8 +686,9 @@
 
     function editControls(item) {
       var wrap = el("div"), bar = el("div", "edits"), boxEl = el("div", "editbox");
-      var rename = el("button", "tool", "Rename"), pic = el("button", "tool", "Picture"), rm = el("button", "tool danger", "Remove");
-      rename.type = pic.type = rm.type = "button";
+      var rename = el("button", "tool", "Rename"), pic = el("button", "tool", "Picture"), keep = el("button", "tool", "Archive"), rm = el("button", "tool danger", "Remove");
+      rename.type = pic.type = keep.type = rm.type = "button";
+      keep.addEventListener("click", function () { edit.archive(item.name).catch(function (e) { say(e.message); }); });
       rm.addEventListener("click", function () {
         if (rm.dataset.sure) { edit.remove(item.name).catch(function (e) { say(e.message); }); return; }
         rm.dataset.sure = "1"; rm.textContent = "Tap again to remove";
@@ -674,22 +715,26 @@
         boxEl.appendChild(q); boxEl.appendChild(find); boxEl.appendChild(grid); boxEl.appendChild(url); boxEl.appendChild(ok);
         find.click();
       });
-      bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(rm);
+      bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(keep); bar.appendChild(rm);
       wrap.appendChild(bar); wrap.appendChild(boxEl);
       return wrap;
     }
 
-    function renderRemoved() {
-      var sec = $("removed"), gone = (remote && remote.removed) || [];
+    function hiddenPanel(id, gone, title, action) {
+      var sec = $(id);
       sec.hidden = !(editing && gone.length);
       sec.textContent = "";
       if (sec.hidden) return;
-      sec.appendChild(el("strong", "", "Removed (tap to bring back)"));
+      sec.appendChild(el("strong", "", title));
       gone.slice().reverse().forEach(function (it) {
         var b = el("button", "tool", "Bring back " + it.name); b.type = "button";
-        b.addEventListener("click", function () { edit.restore(it.name).catch(function (e) { say(e.message); }); });
+        b.addEventListener("click", function () { action(it.name).catch(function (e) { say(e.message); }); });
         sec.appendChild(b);
       });
+    }
+    function renderHidden() {
+      hiddenPanel("archived", (remote && remote.archived) || [], "Archived (hidden, tap to bring back)", edit.unarchive);
+      hiddenPanel("removed", (remote && remote.removed) || [], "Removed (tap to bring back)", edit.restore);
     }
 
     var addChoice = null;
