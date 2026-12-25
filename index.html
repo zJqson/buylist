@@ -367,8 +367,23 @@
       clearBtn.disabled = n === 0;
     }
 
+    // A swipe or wheel at the end of a store list must not move the page. overscroll-behavior does that in current browsers;
+    // this does it for the ones without it (older iPhones).
+    var NEEDS_GUARD = !(window.CSS && CSS.supports && CSS.supports("overscroll-behavior", "contain"));
+    function keepInside(ul) {
+      var atEnd = function (down) { return ul.scrollHeight > ul.clientHeight && (down ? ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 1 : ul.scrollTop <= 0); };
+      ul.addEventListener("wheel", function (e) { if (!e.ctrlKey && e.deltaY && atEnd(e.deltaY > 0)) e.preventDefault(); }, { passive: false });
+      var y = null;
+      ul.addEventListener("touchstart", function (e) { y = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+      ul.addEventListener("touchmove", function (e) {
+        if (y === null || e.touches.length !== 1 || !e.cancelable) return;
+        var down = y - e.touches[0].clientY;                 // > 0: the finger moved up (further down the list)
+        if (down && atEnd(down > 0)) e.preventDefault();
+      }, { passive: false });
+    }
     function priceList(name, prices, best, state, go) {
       var ul = el("ul", "rows");
+      if (NEEDS_GUARD) keepInside(ul);
       arranged(prices).forEach(function (entry) {
         if (entry.head) { ul.appendChild(el("li", "group", entry.head)); return; }
         var p = entry.row, also = entry.also, on = state.chosenKey !== "" && rowKey(p) === state.chosenKey;
