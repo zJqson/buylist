@@ -275,7 +275,8 @@ window.BUYLIST = {
      "per": 0.73,
      "unit": "mL",
      "url": "https://www.tntsupermarket.com/eng/75887001-pc-mayonnaise.html",
-     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/5/7588700101609163745_1.jpg"
+     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/5/7588700101609163745_1.jpg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "T&T",
@@ -286,7 +287,8 @@ window.BUYLIST = {
      "per": 1.63,
      "unit": "g",
      "url": "https://www.tntsupermarket.com/eng/77238001-kewpie-mayonnaise-450g.html",
-     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/7/7723800101591871576_1.jpg"
+     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/7/7723800101591871576_1.jpg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "Save-On-Foods",
@@ -535,7 +537,8 @@ window.BUYLIST = {
      "per": 2.09,
      "unit": "g",
      "url": "https://www.tntsupermarket.com/eng/73064801-natural-world-crushed-chili.html",
-     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/1/_/1_38_48.jpg"
+     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/1/_/1_38_48.jpg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "Save-On-Foods",
