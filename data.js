@@ -94,7 +94,7 @@ window.BUYLIST = {
      "size": "3 kg",
      "price": 13.49,
      "url": "https://www.costco.ca/p/-/au-pain-dor-demi-baguettes-20-x-150-g/100563510",
-     "img": "",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:5291c9e9-d05a-4952-b718-33762f827bec/as/1360978-894-frca__1.jpg?width=350",
      "seen": "25 Dec 2026",
      "note": "picked automatically",
      "per": 0.45,
@@ -361,13 +361,13 @@ window.BUYLIST = {
     {
      "store": "Costco",
      "product": "Springvale New Zealand Grass Fed Lean Ground Beef 454 g (1 lb) x 10 pack",
-     "size": "454 g",
+     "size": "4.54 kg",
      "price": 189.99,
      "url": "https://www.costco.ca/p/-/springvale-new-zealand-grass-fed-lean-ground-beef-454-g-1-lb-x-10-pack/100723131",
-     "img": "",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:f13519fe-bbf6-4420-bc51-46e26ec78ef7/as/1527003-894-frca__1.jpg?width=350",
      "seen": "25 Dec 2026",
      "note": "picked automatically",
-     "per": 41.85,
+     "per": 4.18,
      "unit": "g"
     },
     {

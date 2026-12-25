@@ -51,15 +51,28 @@
     .pick img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
     .msg { margin: 0; font-size: .9rem; color: var(--muted); }
     ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-    .item { border: 2px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; }
+    .item { border: 2px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; overflow: clip; }   /* clip: the big view can stick */
     .item.on { border-color: var(--border-on); background: var(--checked); }
     .head { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-    .media { position: relative; aspect-ratio: 4 / 3; background: #fff; }
+    .stage { position: sticky; top: 0; z-index: 3; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .item.on .stage { background: var(--checked); }
+    .media { position: relative; height: clamp(160px, min(62vw, 30vh), 340px); background: #fff; }
     .media video, .media img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .media img { padding: 8px; }
+    .media [hidden] { display: none; }
+    .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 18px; color: #4b5259; font-weight: 700; }
     .shot { position: absolute; left: 8px; bottom: 6px; padding: 1px 7px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: #fff; font-size: .72rem; }
     .item.on .media { opacity: .45; filter: grayscale(40%); }
-    .title { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; }
+    .now { padding: 5px 12px 7px; }
+    .now-top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 800; }
+    .now-price { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .now-prod { font-size: .84rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .now-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px; }
+    .golink, button.pickbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: .88rem; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+    button.pickbtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    ul.rows button.pickbtn { min-width: 44px; min-height: 40px; padding: 0; font-size: 1.25rem; margin-top: 4px; }
+    .badge { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: .72rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+    .title { display: flex; align-items: center; gap: 12px; padding: 10px 14px 8px; }
     .names { flex: 1 1 auto; min-width: 0; }
     .en { display: block; font-size: 1.35rem; font-weight: 800; overflow-wrap: break-word; }
     .vi { display: block; font-size: 1.05rem; color: var(--muted); overflow-wrap: break-word; }
@@ -72,24 +85,32 @@
     input.tick:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
     .edits { display: flex; gap: 8px; padding: 0 12px 8px; flex-wrap: wrap; }
     .editbox { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .chosen { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--accent); font-weight: 800; }
     .best { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; background: var(--best); font-size: .95rem; font-weight: 600; }
+    .tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .tip { margin: 0 14px 6px; font-size: .82rem; color: var(--muted); }
     details { padding: 0 10px 8px; }
     summary { cursor: pointer; padding: 8px 4px; font-weight: 700; font-size: .95rem; color: var(--muted); }
     ul.rows { list-style: none; margin: 0; padding: 0; }
     ul.rows li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding: 7px 4px; border-top: 1px solid var(--border); }
+    ul.rows li.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; scroll-margin-top: 50vh; }
     ul.rows li.star { background: var(--best); border-radius: 10px; }
+    ul.rows li.sel { box-shadow: inset 0 0 0 2.5px var(--accent); border-radius: 10px; }
     ul.rows li.also { border-top-style: dashed; }
-    .pic { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 8px; }
-    ul.rows li.also .pic { width: 40px; height: 40px; margin-left: 12px; }
+    .thumb { position: relative; display: block; }
+    .play { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 999px; background: rgba(0, 0, 0, .68); color: #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; }
+    .pic { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
+    ul.rows li.also .thumb { margin-left: 12px; }
+    ul.rows li.also .pic { width: 40px; height: 40px; }
     .store { font-weight: 700; }
-    .store a, .prod a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .prod { font-size: .84rem; color: var(--muted); overflow-wrap: break-word; }
     .price { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .per { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
     .was { font-weight: 500; font-size: .8rem; color: var(--muted); text-decoration: line-through; margin-right: 4px; }
     .none { grid-column: 2 / -1; font-size: .84rem; color: var(--muted); }
     .noprices { padding: 0 14px 12px; margin: 0; color: var(--muted); font-size: .9rem; }
+    .toast { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10; max-width: 536px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 600; text-align: center; pointer-events: none; }
+    .toast[hidden] { display: none; }
     footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .76rem; line-height: 1.45; color: var(--muted); }
   </style>
 </head>
@@ -133,8 +154,10 @@
       <p class="msg" id="signin-msg" role="status"></p>
     </footer>
   </main>
+  <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="data.js"></script>
+  <script src="videos.js"></script>
   <script src="config.js"></script>
   <script>
   (function () {
@@ -144,7 +167,7 @@
     var KEY = "buylist-ticks-v1", THEME = "buylist-theme";
     var $ = function (id) { return document.getElementById(id); };
     var list = $("list"), countEl = $("count"), clearBtn = $("clear");
-    var remote = null, editing = false, fb = null, videos = [], observer = null, rows = [];
+    var remote = null, editing = false, fb = null, observer = null, rows = [], stages = [], cards = {};
 
     function store(key, value) {
       try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
@@ -186,9 +209,103 @@
       var image = it.image || (b && b.image) || "";
       return {
         name: it.name, vi: it.vi || "", image: image, imageStore: it.imageStore || (b && b.imageStore) || "",
-        video: b && b.video && image === b.image ? b.video : "",
+        own: !!it.image && (!b || it.image !== b.image), pick: it.pick || null,
         prices: b ? b.prices : (it.row ? [it.row] : []),
         tip: b ? b.tip : (it.row ? "Price from " + it.row.store + " only (" + (it.added || "") + "). The other stores come with the next price update." : "")
+      };
+    }
+    // ---------------------------------------------------------------- pictures, videos, which store the big view shows
+    var VIDEOS = window.BUYLIST_VIDEOS || {};
+    function vkey(u) {                       // same as video_key() in make_videos.py
+      var k = String(u || "").split("#")[0].split("?")[0];
+      return k.indexOf("saveonfoods.com") >= 0 ? k.replace("/cell/", "/detail/") : k;
+    }
+    function videoOf(url) { return url ? VIDEOS[vkey(url)] || "" : ""; }    // only the video made from this very picture
+    function bigger(url) {                   // the same picture, large enough for the big view
+      url = String(url || "");
+      if (url.indexOf("saveonfoods.com") >= 0) return url.replace("/cell/", "/detail/");
+      if (url.indexOf("walmartimages") >= 0) return url.split("?")[0];
+      if (url.indexOf("gdx-assets.costco.com") >= 0) return url.replace(/([?&]width=)\d+/, function (m, a) { return a + "800"; });
+      return url;
+    }
+    var shown = {};                          // item name -> the row its big view shows (kept when the list is drawn again)
+    function rowKey(r) { return r ? r.store + "|" + (r.url || r.product || r.none || r.img || "") : ""; }
+    function rowFor(pick, prices) {          // today's price row of a saved pick
+      var mine = prices.filter(function (r) { return !r.none && r.store === pick.store; });
+      return mine.filter(function (r) { return pick.url && r.url === pick.url; })[0] ||
+             mine.filter(function (r) { return r.product === pick.product; })[0] || null;
+    }
+    function startRow(v, chosen) {           // what the big view shows before anyone taps
+      if (chosen) return chosen;
+      var prices = v.prices || [], k = vkey(v.image), withPic = prices.filter(function (r) { return r.img && !r.none; });
+      var same = withPic.filter(function (r) { return k && vkey(r.img) === k; });
+      if (same.length) return same.filter(function (r) { return r.store === v.imageStore; })[0] || same[0];
+      if (v.own || !withPic.length) return v.image ? { store: v.imageStore, img: v.image, product: "", photo: true } : prices[0] || null;
+      return withPic[0];
+    }
+    function tappable(node, fn) {
+      node.classList.add("tappable"); node.setAttribute("role", "button"); node.tabIndex = 0;
+      node.addEventListener("click", function (e) { if (!e.target.closest("a, button")) fn(); });
+      node.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === node) { e.preventDefault(); fn(); } });
+    }
+    var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData);
+    function keepVisible(box) {
+      var r = box.getBoundingClientRect();
+      if (r.top < -24) window.scrollBy({ top: r.top, behavior: "smooth" });
+      else if (r.top > window.innerHeight - 100) box.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    function perText(p) { return money(p.per) + (p.unit === "each" ? " each" : "/100\u00a0" + p.unit); }
+    function pickButton(name, row, on, small) {
+      var b = el("button", "pickbtn" + (on ? " on" : ""), small ? (on ? "\u2605" : "\u2606") : (on ? "\u2605 Picked (undo)" : "\u2606 Pick this one"));
+      b.type = "button"; b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", (on ? "Undo Jason's pick: " : "Make this Jason's pick: ") + row.store + " " + (row.product || ""));
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        (on ? edit.unpick(name) : edit.pick(name, row.store, row.url || row.product)).catch(function (err) { say(err.message); });
+      });
+      return b;
+    }
+    function bigView(v, state) {             // the big picture or video of ONE store's product, with its price and buttons
+      var box = el("div", "stage"), media = el("div", "media"), vid = el("video"), img = el("img"), empty = el("div", "empty"), shot = el("span", "shot"), now = el("div", "now");
+      vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.preload = "none";
+      vid.setAttribute("muted", ""); vid.setAttribute("playsinline", "");
+      img.referrerPolicy = "no-referrer"; img.decoding = "async";
+      img.addEventListener("error", function () { img.style.visibility = "hidden"; });
+      media.appendChild(vid); media.appendChild(img); media.appendChild(empty); media.appendChild(shot);
+      media.addEventListener("click", function () { if (!vid.hidden) { if (vid.paused) vid.play().catch(function () {}); else vid.pause(); } });
+      media._state = state; box.appendChild(media); box.appendChild(now);
+      return {
+        el: box, media: media,
+        show: function (row, byTap) {
+          var src = row.img ? bigger(row.img) : "", video = videoOf(row.img);
+          if (!video) { vid.pause(); vid.hidden = true; }
+          else {
+            if (vid.getAttribute("src") !== video) { vid.pause(); vid.poster = src; vid.setAttribute("src", video); }
+            vid.hidden = false; vid.setAttribute("aria-label", v.name + ", " + row.store);
+            if (byTap || (state.visible && !quiet)) vid.play().catch(function () {});
+          }
+          img.hidden = !!video || !src;
+          if (!img.hidden && img.getAttribute("src") !== src) { img.style.visibility = ""; img.alt = v.name + (row.store ? ", " + row.store : ""); img.src = src; }
+          empty.hidden = !!(video || src);
+          empty.textContent = empty.hidden ? "" : row.none ? row.store + ": " + row.none : (row.store ? row.store + ": no picture" : "No picture yet");
+          shot.hidden = !src;
+          shot.textContent = (row.store ? "Picture: " + row.store : "Picture") + (video ? " \u00b7 video: Meta AI" : "");
+          now.textContent = "";
+          var top = el("div", "now-top"), on = state.chosenKey !== "" && rowKey(row) === state.chosenKey;
+          top.appendChild(el("span", "now-store", row.store || ""));
+          if (on) top.appendChild(el("span", "badge", "\u2605 Jason's pick"));
+          if (!row.none && row.price) top.appendChild(el("span", "now-price", money(row.price)));
+          now.appendChild(top);
+          var text = row.none ? (src ? row.none : "") : row.product ? (row.per ? perText(row) + " \u00b7 " : "") + row.product + (row.size ? " \u00b7 " + nb(row.size) : "") +
+            (row.gone ? " \u00b7 not in the newest prices" : "") : "";
+          if (text) now.appendChild(el("div", "now-prod", text));
+          var btns = el("div", "now-btns");
+          if (editing && !row.none && !row.photo && !row.gone) btns.appendChild(pickButton(v.name, row, on, false));
+          if (https(row.url)) {
+            var go = link(row.url, "Store page \u2197", "golink"); go.setAttribute("aria-label", "Open at " + row.store); btns.appendChild(go);
+          }
+          if (btns.firstChild) now.appendChild(btns);
+        }
       };
     }
     var UNIT_NAME = { g: "per 100\u00a0g", mL: "per 100\u00a0mL", each: "each" };
@@ -236,52 +353,47 @@
       clearBtn.disabled = n === 0;
     }
 
-    function priceList(prices, best) {
+    function priceList(name, prices, best, state, go) {
       var ul = el("ul", "rows");
       arranged(prices).forEach(function (entry) {
         if (entry.head) { ul.appendChild(el("li", "group", entry.head)); return; }
-        var p = entry.row, also = entry.also;
-        var li = el("li", (also ? "also " : "") + (best && best.rows.indexOf(p) >= 0 ? "star" : ""));
-        li.appendChild(https(p.img) ? picture(p.img, "pic", p.store + " " + (p.product || "")) : el("span"));
+        var p = entry.row, also = entry.also, on = state.chosenKey !== "" && rowKey(p) === state.chosenKey;
+        var li = el("li", "tap" + (also ? " also" : "") + (best && best.rows.indexOf(p) >= 0 ? " star" : ""));
+        var thumb = el("span", "thumb");
+        if (https(p.img)) {
+          thumb.appendChild(picture(p.img, "pic", p.store + " " + (p.product || "")));
+          if (videoOf(p.img)) thumb.appendChild(el("span", "play", "\u25b6"));
+        }
+        li.appendChild(thumb);
         var left = el("div");
-        if (!also) { var s = el("div", "store"); s.appendChild(link(p.url, p.store, "")); left.appendChild(s); }
+        if (!also) left.appendChild(el("div", "store", p.store));
+        if (on) left.appendChild(el("span", "badge", "\u2605 Jason's pick"));
         if (p.none) {
           left.appendChild(el("div", "prod", p.none));
           li.appendChild(left); li.appendChild(el("span"));
         } else {
-          var d = el("div", "prod");
           var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "") + (p.seen && p.seen !== data.seen ? " \u00b7 price from " + p.seen : "");
-          d.appendChild(also ? link(p.url, label, "") : document.createTextNode(label));
-          left.appendChild(d);
+          left.appendChild(el("div", "prod", label));
           var right = el("div", "price");
           if (p.was) right.appendChild(el("span", "was", money(p.was)));
           right.appendChild(document.createTextNode(p.price ? money(p.price) : "?"));
-          if (p.per) right.appendChild(el("span", "per", money(p.per) + (p.unit === "each" ? " each" : "/100\u00a0" + p.unit)));
+          if (p.per) right.appendChild(el("span", "per", perText(p)));
+          if (editing) right.appendChild(pickButton(name, p, on, true));
           li.appendChild(left); li.appendChild(right);
         }
+        li.dataset.store = p.store;
+        tappable(li, function () { go(p, true); });
+        li.setAttribute("aria-label", "Show " + p.store + (p.product ? ": " + p.product : "") + " in the big picture");
+        state.rows[rowKey(p)] = li;
         ul.appendChild(li);
       });
       return ul;
     }
 
     function card(item, i) {
-      var v = view(item);
-      var li = el("li", "item"), head = el("label", "head"), media = el("div", "media");
+      var v = view(item), prices = v.prices || [];
+      var li = el("li", "item"), head = el("label", "head");
       head.htmlFor = "item-" + i;
-      if (v.video) {
-        var vid = el("video");
-        vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.preload = "none";
-        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.setAttribute("aria-label", v.name);
-        if (https(v.image)) vid.poster = v.image;
-        vid.src = v.video; media.appendChild(vid); videos.push(vid);
-        media.addEventListener("click", function () { vid.play().catch(function () {}); });
-      } else if (https(v.image)) {
-        media.appendChild(picture(v.image, "", v.name));
-      }
-      if (media.firstChild) {
-        if (v.imageStore) media.appendChild(el("span", "shot", "Picture: " + v.imageStore));
-        head.appendChild(media);
-      }
       var title = el("div", "title"), names = el("div", "names");
       names.appendChild(el("span", "en", v.name));
       if (v.vi) { var viEl = el("span", "vi", v.vi); viEl.lang = "vi"; names.appendChild(viEl); }
@@ -291,28 +403,50 @@
       title.appendChild(names); title.appendChild(input); title.appendChild(box);
       head.appendChild(title); li.appendChild(head);
 
+      var chosen = v.pick ? (rowFor(v.pick, prices) || Object.assign({ gone: true }, v.pick)) : null;
+      var state = { visible: false, chosenKey: chosen ? rowKey(chosen) : "", rows: {} };
+      var start = prices.filter(function (r) { return rowKey(r) === shown[v.name]; })[0] || startRow(v, chosen);
+      var stage = bigView(v, state);
+      if (start) li.appendChild(stage.el);
+      function mark(key) { Object.keys(state.rows).forEach(function (k) { state.rows[k].classList.toggle("sel", k === key); }); }
+      function go(row, byTap) {
+        shown[v.name] = rowKey(row);
+        stage.show(row, byTap); mark(rowKey(row));
+        if (byTap) keepVisible(stage.el);
+      }
+
       if (editing) li.appendChild(editControls(item, li));
 
-      var prices = v.prices || [], best = cheapest(prices), low = lowestPrice(prices);
-      var names = function (rows) { return rows.map(function (p) { return p.store; }).filter(function (n, k, all) { return all.indexOf(n) === k; }).join(" / "); };
+      var best = cheapest(prices), low = lowestPrice(prices);
+      var stores = function (found) { return found.map(function (p) { return p.store; }).filter(function (n, k, all) { return all.indexOf(n) === k; }).join(" / "); };
+      if (chosen) {
+        var mine = el("p", "chosen", "\u2605 Jason's pick (Jason ch\u1ecdn): " + chosen.store + (chosen.price ? " " + money(chosen.price) : "") + (chosen.size ? " for " + nb(chosen.size) : ""));
+        tappable(mine, function () { go(chosen, true); });
+        li.appendChild(mine);
+      }
       if (best) {
         var one = best.rows[0];
-        li.appendChild(el("p", "best", "\u2605 Best value (r\u1ebb nh\u1ea5t): " + names(best.rows) + " " + money(one.price) +
-          (one.size ? " for " + nb(one.size) : "") + " = " + money(best.per) + (best.unit === "each" ? " each" : "/100\u00a0" + best.unit)));
+        var bp = el("p", "best", "\u2605 Best value (r\u1ebb nh\u1ea5t): " + stores(best.rows) + " " + money(one.price) +
+          (one.size ? " for " + nb(one.size) : "") + " = " + perText({ per: best.per, unit: best.unit }));
+        tappable(bp, function () { go(one, true); });
+        li.appendChild(bp);
       }
       if (low) {
         var cheap = low.rows[0];
-        li.appendChild(el("p", "also-line", "Lowest price (gi\u00e1 th\u1ea5p nh\u1ea5t): " + names(low.rows) + " " + money(low.price) + (cheap.size ? " for " + nb(cheap.size) : "")));
+        var lp = el("p", "also-line", "Lowest price (gi\u00e1 th\u1ea5p nh\u1ea5t): " + stores(low.rows) + " " + money(low.price) + (cheap.size ? " for " + nb(cheap.size) : ""));
+        tappable(lp, function () { go(cheap, true); });
+        li.appendChild(lp);
       }
       if (v.tip) li.appendChild(el("p", "tip", v.tip));
       if (prices.length) {
         var det = el("details"); det.open = true;
-        det.appendChild(el("summary", "", "All prices (t\u1ea5t c\u1ea3 gi\u00e1)"));
-        det.appendChild(priceList(prices, best));
+        det.appendChild(el("summary", "", "All prices (t\u1ea5t c\u1ea3 gi\u00e1): tap one to see it above"));
+        det.appendChild(priceList(v.name, prices, best, state, go));
         li.appendChild(det);
       } else {
         li.appendChild(el("p", "noprices", "No prices yet (ch\u01b0a c\u00f3 gi\u00e1)."));
       }
+      if (start) { stage.show(start, false); mark(rowKey(start)); stages.push(stage); }
       function sync() { li.classList.toggle("on", input.checked); }
       input.addEventListener("change", function () {
         if (input.checked) ticks[v.name] = true; else delete ticks[v.name];
@@ -320,23 +454,27 @@
       });
       sync();
       rows.push({ input: input, sync: sync });
+      cards[v.name] = { prices: prices, go: go, chosen: chosen };
       return li;
     }
 
     function render() {
       if (observer) observer.disconnect();
-      videos = []; rows = [];
+      stages = []; rows = []; cards = {};
       list.textContent = "";
       listItems().forEach(function (item, i) { list.appendChild(card(item, i)); });
       summary();
-      var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
-      if (!quiet && "IntersectionObserver" in window && videos.length) {
+      if ("IntersectionObserver" in window && stages.length) {
         observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+          entries.forEach(function (e) {
+            var state = e.target._state, vid = e.target.querySelector("video");
+            state.visible = e.isIntersecting;
+            if (!e.isIntersecting) vid.pause(); else if (!vid.hidden && !quiet) vid.play().catch(function () {});
+          });
         }, { threshold: 0.4 });
-        videos.forEach(function (v) { observer.observe(v); });
+        stages.forEach(function (s) { observer.observe(s.media); });
       }
-      $("credit").textContent = "Pictures: each store's own website. " + (videos.length ? "Videos made with Meta AI from those pictures. " : "") +
+      $("credit").textContent = "Pictures: each store's own website. " + (Object.keys(VIDEOS).length ? "Videos made with Meta AI from those pictures. " : "") +
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
       renderRemoved();
@@ -362,7 +500,12 @@
     });
 
     // ---------------------------------------------------------------- editing (the owner's Google account, saved in Firebase)
-    function say(text) { $("edit-msg").textContent = text || ""; }
+    var toastTimer = 0;
+    function say(text) {
+      $("edit-msg").textContent = text || "";
+      clearTimeout(toastTimer); $("toast").textContent = text || ""; $("toast").hidden = !text;
+      if (text) toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
+    }
     var catalogLoading = null;
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
@@ -462,8 +605,38 @@
         if (https(url)) { s.items[i].image = url; s.items[i].imageStore = ""; }
         else if (product) { s.items[i].image = product.image; s.items[i].imageStore = "Save-On-Foods"; }
         return save(s, "New picture saved.");
+      },
+      pick: function (name, storeName, which) {          // "Jason's pick": one product per item, everyone sees it
+        var s = state(), i = indexOfName(s.items, name);
+        if (i < 0) return Promise.reject(new Error("not on the list: " + name));
+        var want = String(storeName || "").toLowerCase();
+        var row = (view(s.items[i]).prices || []).filter(function (r) {
+          return !r.none && r.store.toLowerCase() === want && (!which || r.url === which || r.product === which);
+        })[0];
+        if (!row) return Promise.reject(new Error("no " + storeName + " product for " + name));
+        var p = { store: row.store, product: row.product || "", size: row.size || "", price: row.price || 0, url: row.url || "", img: row.img || "",
+                  at: new Date().toLocaleDateString("en-CA") };
+        if (row.per) { p.per = row.per; p.unit = row.unit || ""; }
+        s.items[i].pick = p;
+        shown[s.items[i].name] = rowKey(row);
+        return save(s, s.items[i].name + ": your pick is " + row.store + ". Everyone sees it.");
+      },
+      unpick: function (name) {
+        var s = state(), i = indexOfName(s.items, name);
+        if (i < 0) return Promise.reject(new Error("not on the list: " + name));
+        delete s.items[i].pick;
+        return save(s, s.items[i].name + ": no pick now.");
       }
     };
+    edit.show = function (name, storeName, which) {       // the big view of one item shows this store (no sign-in needed)
+      var c = cards[Object.keys(cards).filter(function (n) { return n.toLowerCase() === String(name).toLowerCase(); })[0]];
+      var want = String(storeName || "").toLowerCase();
+      var row = c && c.prices.filter(function (r) { return r.store.toLowerCase() === want && (!which || r.url === which || r.product === which); })[0];
+      if (!row) return false;
+      c.go(row, true);
+      return true;
+    };
+    edit.picks = function () { return listItems().filter(function (i) { return i.pick; }).map(function (i) { return { name: i.name, store: i.pick.store, product: i.pick.product }; }); };
     edit.history = function () { return (remote && remote.log) || []; };
     edit.theme = setTheme;
     edit.clearTicks = clearTicks;
