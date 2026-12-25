@@ -182,7 +182,7 @@
       return (data.items || []).map(function (d) { return { name: d.name, vi: d.vi || "", book: d.name, image: d.image || "", imageStore: d.imageStore || "" }; });
     }
     function view(it) {
-      var b = it.book ? book(it.book) : null;
+      var b = book(it.book || it.name);
       var image = it.image || (b && b.image) || "";
       return {
         name: it.name, vi: it.vi || "", image: image, imageStore: it.imageStore || (b && b.imageStore) || "",
@@ -250,7 +250,7 @@
           li.appendChild(left); li.appendChild(el("span"));
         } else {
           var d = el("div", "prod");
-          var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "");
+          var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "") + (p.seen && p.seen !== data.seen ? " \u00b7 price from " + p.seen : "");
           d.appendChild(also ? link(p.url, label, "") : document.createTextNode(label));
           left.appendChild(d);
           var right = el("div", "price");
