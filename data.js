@@ -74,7 +74,8 @@ window.BUYLIST = {
      "img": "https://digital.loblaws.ca/PCX/21364779_EA/en/1/6038300952_enfr_front_centre_marketing_GS1_Marketing_400.png"
     }
    ],
-   "imageStore": "Save-On-Foods"
+   "imageStore": "Save-On-Foods",
+   "video": "videos/anim-corn-tortilla.mp4"
   },
   {
    "name": "Banh mi bread",
@@ -145,7 +146,8 @@ window.BUYLIST = {
      "img": "https://digital.loblaws.ca/PCX/21529211_EA/en/1/21529211_en_front_400.png"
     }
    ],
-   "imageStore": "Walmart"
+   "imageStore": "Walmart",
+   "video": "videos/anim-banh-mi-bread.mp4"
   },
   {
    "name": "Mayo",
@@ -317,7 +319,8 @@ window.BUYLIST = {
      "img": "https://digital.loblaws.ca/PCX/21644268_EA/en/1/3335707101_enfr_front_centre_marketing_A_1_GS1_Ecommerce_v1_400.png"
     }
    ],
-   "imageStore": "Amazon.ca"
+   "imageStore": "Amazon.ca",
+   "video": "videos/anim-mayo.mp4"
   },
   {
    "name": "Ground beef",
@@ -437,7 +440,8 @@ window.BUYLIST = {
      "img": "https://digital.loblaws.ca/PCX/21604937_EA/en/1/21604937_en_front_v1_400.png"
     }
    ],
-   "imageStore": "Superstore"
+   "imageStore": "Superstore",
+   "video": "videos/anim-ground-beef.mp4"
   },
   {
    "name": "Pepper flakes",
@@ -518,7 +522,8 @@ window.BUYLIST = {
      "img": "https://digital.loblaws.ca/PCX/20617710_EA/en/1/20617710_en_front_400.png"
     }
    ],
-   "imageStore": "Superstore"
+   "imageStore": "Superstore",
+   "video": "videos/anim-pepper-flakes.mp4"
   }
  ]
 };
