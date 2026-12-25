@@ -157,10 +157,12 @@
 
     var theme = store(THEME);
     if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-    $("theme").addEventListener("click", function () {
+    function setTheme(value) {
       var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.theme = dark ? "light" : "dark"; store(THEME, dark ? "light" : "dark");
-    });
+      var next = value === "light" || value === "dark" ? value : (dark ? "light" : "dark");
+      document.documentElement.dataset.theme = next; store(THEME, next); return next;
+    }
+    $("theme").addEventListener("click", function () { setTheme(); });
     $("seen").textContent = data.seen ? "Prices seen " + data.seen + " (Gi\u00e1 xem ng\u00e0y " + data.seenVi + "). Check the price in the store." : "";
 
     // ---------------------------------------------------------------- what is on the list
@@ -291,11 +293,12 @@
       renderRemoved();
     }
 
-    clearBtn.addEventListener("click", function () {
+    function clearTicks() {
       ticks = {}; store(KEY, "{}");
       rows.forEach(function (r) { r.input.checked = false; r.sync(); });
       summary();
-    });
+    }
+    clearBtn.addEventListener("click", clearTicks);
 
     // ---------------------------------------------------------------- editing (the owner's Google account, saved in Firebase)
     function say(text) { $("edit-msg").textContent = text || ""; }
@@ -349,8 +352,9 @@
     function save(next, done) {
       if (!fb) { say("Editing is not set up."); return Promise.reject(new Error("no database")); }
       say("Saving...");
-      return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), updated: fb.fs.serverTimestamp() })
-        .then(function () { remote = next; render(); say(done || "Saved. Everyone sees it now."); })
+      var history = ((remote && remote.log) || []).slice(-49).concat([{ at: new Date().toISOString(), what: done || "saved" }]);
+      return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), log: history, updated: fb.fs.serverTimestamp() })
+        .then(function () { next.log = history; remote = next; render(); say(done || "Saved. Everyone sees it now."); })
         .catch(function (e) { say(e.code === "permission-denied" ? "This Google account may not change the list." : "Not saved: " + e.message); throw e; });
     }
     function indexOfName(items, name) { for (var i = 0; i < items.length; i++) if (items[i].name.toLowerCase() === String(name).toLowerCase()) return i; return -1; }
@@ -399,7 +403,11 @@
         return save(s, "New picture saved.");
       }
     };
-    window.buylistEdit = edit;   // the same actions as the buttons, for scripts
+    edit.history = function () { return (remote && remote.log) || []; };
+    edit.theme = setTheme;
+    edit.clearTicks = clearTicks;
+    edit.signOut = function () { return fb ? fb.A.signOut(fb.auth) : Promise.resolve(); };
+    window.buylistEdit = edit;   // every button of the page, for scripts
 
     function editControls(item) {
       var wrap = el("div"), bar = el("div", "edits"), boxEl = el("div", "editbox");
