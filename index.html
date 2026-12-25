@@ -188,7 +188,7 @@
         name: it.name, vi: it.vi || "", image: image, imageStore: it.imageStore || (b && b.imageStore) || "",
         video: b && b.video && image === b.image ? b.video : "",
         prices: b ? b.prices : (it.row ? [it.row] : []),
-        tip: b ? b.tip : (it.row ? "Price from " + it.row.store + " only (" + (it.added || "") + "). Other stores not checked." : "")
+        tip: b ? b.tip : (it.row ? "Price from " + it.row.store + " only (" + (it.added || "") + "). The other stores come with the next price update." : "")
       };
     }
     var UNIT_NAME = { g: "per 100\u00a0g", mL: "per 100\u00a0mL", each: "each" };
