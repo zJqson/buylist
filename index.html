@@ -300,7 +300,7 @@
             (row.gone ? " \u00b7 not in the newest prices" : "") : "";
           if (text) now.appendChild(el("div", "now-prod", text));
           var btns = el("div", "now-btns");
-          if (editing && !row.none && !row.photo && !row.gone) btns.appendChild(pickButton(v.name, row, on, false));
+          if (editing && !row.none && !row.photo && (!row.gone || on)) btns.appendChild(pickButton(v.name, row, on, false));   // a vanished pick can be undone
           if (https(row.url)) {
             var go = link(row.url, "Store page \u2197", "golink"); go.setAttribute("aria-label", "Open at " + row.store); btns.appendChild(go);
           }
