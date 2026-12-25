@@ -5,7 +5,7 @@
 window.BUYLIST = {
  "seen": "25 Dec 2026",
  "seenVi": "25/12/2026",
- "stores": "Superstore Marine Drive, Walmart Grandview, T&T (Vancouver), Save-On-Foods Cambie, No Frills (Joti's), Costco.ca and Amazon.ca online prices",
+ "stores": "the stores’ own websites (Vancouver): Costco, Superstore, Walmart, T&T, Save-On-Foods, Amazon.ca, No Frills",
  "items": [
   {
    "name": "Corn Tortilla",
