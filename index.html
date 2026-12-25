@@ -50,10 +50,33 @@
     .pick button.sel { border-color: var(--accent); background: var(--best); }
     .pick img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
     .msg { margin: 0; font-size: .9rem; color: var(--muted); }
-    ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    ul.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+    .tile { position: relative; display: flex; min-width: 0; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .tile.on { border-color: var(--border-on); background: var(--checked); }
+    .tile button.open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .tpic { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; background: #fff; }
+    .tpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; display: block; }
+    .nopic { font-size: 2.2rem; font-weight: 800; color: #9aa2a9; }
+    .info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 5px 7px 7px; }
+    .tile .en, .tile .vi { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; overflow-wrap: anywhere; }
+    .tile .en { font-size: .92rem; font-weight: 800; }
+    .tile .vi { font-size: .78rem; color: var(--muted); }
+    .cost { margin-top: auto; padding-top: 3px; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+    .cost b { font-size: .98rem; }
+    .cost small { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cost.picked b { color: var(--accent); }
+    .tile.on .tpic { opacity: .4; filter: grayscale(40%); }
+    .tile.on .en, .tile.on .vi { text-decoration: line-through; opacity: .65; }
+    .tickbtn { flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .tile .tickbtn { position: absolute; top: 0; right: 0; }
+    .box { width: 31px; height: 31px; border-radius: 9px; border: 2.5px solid var(--check); background: var(--surface); display: flex; align-items: center; justify-content: center; }
+    .box svg { width: 20px; height: 20px; opacity: 0; fill: none; stroke: var(--accent-text); stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tickbtn[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); }
+    .tickbtn[aria-pressed="true"] .box svg { opacity: 1; }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .hint { margin: 0 0 10px; font-size: .86rem; color: var(--muted); }
     .item { --card: var(--surface); border: 2px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; }
     .item.on { --card: var(--checked); border-color: var(--border-on); }
-    .head { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
     .stage { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .media { position: relative; height: clamp(150px, min(56vw, 28vh), 320px); background: #fff; }
     .media video, .media img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -71,17 +94,6 @@
     button.pickbtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
     ul.rows button.pickbtn { min-width: 44px; min-height: 40px; padding: 0; font-size: 1.25rem; margin-top: 4px; }
     .badge { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: .72rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
-    .title { display: flex; align-items: center; gap: 12px; padding: 10px 14px 8px; }
-    .names { flex: 1 1 auto; min-width: 0; }
-    .en { display: block; font-size: 1.35rem; font-weight: 800; overflow-wrap: break-word; }
-    .vi { display: block; font-size: 1.05rem; color: var(--muted); overflow-wrap: break-word; }
-    .item.on .en, .item.on .vi { text-decoration: line-through; opacity: .65; }
-    input.tick { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-    .box { flex: 0 0 46px; height: 46px; border-radius: 13px; border: 2.5px solid var(--check); background: var(--surface); display: flex; align-items: center; justify-content: center; }
-    .box svg { width: 27px; height: 27px; opacity: 0; fill: none; stroke: var(--accent-text); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-    .item.on .box { background: var(--accent); border-color: var(--accent); }
-    .item.on .box svg { opacity: 1; }
-    input.tick:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
     .edits { display: flex; gap: 6px; padding: 0 12px 8px; }
     .edits button.tool { flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 5px; font-size: .92rem; line-height: 1.15; }
     .editbox { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -89,8 +101,6 @@
     .best { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; background: var(--best); font-size: .95rem; font-weight: 600; }
     .tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .tip { margin: 0 14px 6px; font-size: .82rem; color: var(--muted); }
-    details { padding: 0 10px 10px; }
-    summary { cursor: pointer; padding: 8px 4px; font-weight: 700; font-size: .95rem; color: var(--muted); }
     /* The store list is its own scroll box: a swipe on it moves only the list, a swipe outside moves only the page. */
     ul.rows { list-style: none; margin: 0; padding: 0 4px; border: 1.5px solid var(--border); border-radius: 12px; overflow-y: auto; overflow-x: hidden;
       overscroll-behavior: contain; max-height: clamp(170px, 46vh, 460px); max-height: clamp(170px, 46svh, 460px);
@@ -116,6 +126,59 @@
     .was { font-weight: 500; font-size: .8rem; color: var(--muted); text-decoration: line-through; margin-right: 4px; }
     .none { grid-column: 2 / -1; font-size: .84rem; color: var(--muted); }
     .noprices { padding: 0 14px 12px; margin: 0; color: var(--muted); font-size: .9rem; }
+    /* The open item: a sheet over the grid. Only what you touch scrolls; the grid behind never moves. */
+    html.sheet-open { overflow: hidden; }
+    .sheet { position: fixed; inset: 0; z-index: 5; display: flex; justify-content: center; background: rgba(0, 0, 0, .45); }
+    .sheet[hidden] { display: none; }
+    .sheet-card { display: flex; flex-direction: column; width: 100%; max-width: 600px; min-height: 0; background: var(--surface); }
+    .sheet.on .sheet-card { background: var(--checked); }
+    .sheet-head { display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 6px 6px 8px; border-bottom: 1px solid var(--border); }
+    .names { flex: 1 1 auto; min-width: 0; }
+    .sheet-head .en { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+    .sheet-head .vi { display: block; font-size: .98rem; line-height: 1.2; color: var(--muted); }
+    .sheet.on .names span { text-decoration: line-through; opacity: .65; }
+    .close { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+    .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .item.sheet-inner { display: flex; flex-direction: column; border: 0; border-radius: 0; overflow: visible; min-height: calc(100% + 1px); }
+    .sheet-inner .stage { border-top: 0; }
+    .sheet-inner .media { height: clamp(140px, min(52vw, 24vh), 300px); }
+    .sheet-inner .chosen, .sheet-inner .best { margin: 6px 10px 0; padding: 6px 10px; font-size: .9rem; }
+    .sheet-inner .also-line, .sheet-inner .tip { margin: 4px 14px 0; }
+    .sheet-inner .sort { flex-wrap: nowrap; gap: 5px; margin: 8px 10px 0; }
+    .sheet-inner .sort button { flex: 1 1 auto; padding: 0 4px; font-size: .84rem; min-height: 38px; white-space: nowrap; }
+    .sheet-inner .sort span { flex: none; font-size: 1.05rem; }
+    .listwrap { flex: 1 1 0; display: flex; flex-direction: column; min-height: 200px; padding: 0 10px; }
+    .listhead { margin: 0; padding: 7px 4px 5px; font-size: .84rem; font-weight: 700; color: var(--muted); }
+    .sheet-inner .listwrap ul.rows { flex: 1 1 0; min-height: 160px; max-height: none; }
+    @media (min-width: 700px) {
+      .app { max-width: 1100px; }
+      .panel { max-width: 560px; }
+      ul.list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .sheet { align-items: center; }
+      .sheet-card { max-height: 94vh; border-radius: 18px; overflow: hidden; }
+    }
+    /* wide or sideways: the big view on the left, the stores on the right */
+    @media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+      .sheet-card { max-width: 1000px; height: 94vh; }
+      .item.sheet-inner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto 1fr;
+        grid-template-areas: "owner owner" "stage chosen" "stage best" "stage low" "stage tip" "stage sort" "stage list"; align-content: start; }
+      .sheet-inner > .owner { grid-area: owner; }
+      .sheet-inner > .stage { grid-area: stage; align-self: start; border-top: 0; }
+      .sheet-inner > .chosen { grid-area: chosen; }
+      .sheet-inner > .best { grid-area: best; }
+      .sheet-inner > .also-line { grid-area: low; }
+      .sheet-inner > .tip { grid-area: tip; }
+      .sheet-inner > .sort { grid-area: sort; }
+      .sheet-inner > .listwrap, .sheet-inner > .noprices { grid-area: list; }
+      .sheet-inner .media { height: clamp(260px, 52vh, 520px); }
+      .sheet-inner .listwrap ul.rows { flex: none; max-height: max(220px, calc(94vh - 330px)); }
+    }
+    @media (max-height: 500px) {
+      .sheet-card { height: 100%; max-height: 100%; border-radius: 0; }
+      .sheet-head { padding-top: max(3px, env(safe-area-inset-top)); padding-bottom: 3px; }
+      .sheet-inner .media { height: max(130px, calc(100vh - 190px)); }
+      .sheet-inner .listwrap ul.rows { max-height: max(150px, calc(100vh - 170px)); }
+    }
     .toast { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10; max-width: 536px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 600; text-align: center; pointer-events: none; }
     .toast[hidden] { display: none; }
     footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .76rem; line-height: 1.45; color: var(--muted); }
@@ -134,12 +197,7 @@
       </div>
     </header>
     <p class="seen" id="seen"></p>
-    <div class="sort" role="group" aria-label="Sort prices by">
-      <span>Sort prices (xếp giá):</span>
-      <button type="button" data-sort="store">Popular stores</button>
-      <button type="button" data-sort="value">Best value</button>
-      <button type="button" data-sort="price">Lowest price</button>
-    </div>
+    <p class="hint">Tap an item for every store and price (chạm vào món để xem giá).</p>
 
     <form class="panel" id="addform" hidden>
       <strong>Add an item</strong>
@@ -162,6 +220,16 @@
       <p class="msg" id="signin-msg" role="status"></p>
     </footer>
   </main>
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <button type="button" class="close" id="sheet-close" aria-label="Close, back to the list">&#10005;</button>
+        <div class="names"><span class="en" id="sheet-name"></span><span class="vi" id="sheet-vi" lang="vi"></span></div>
+        <button type="button" class="tickbtn" id="sheet-tick"></button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="data.js"></script>
@@ -175,7 +243,7 @@
     var KEY = "buylist-ticks-v1", THEME = "buylist-theme";
     var $ = function (id) { return document.getElementById(id); };
     var list = $("list"), countEl = $("count"), clearBtn = $("clear");
-    var remote = null, editing = false, fb = null, observer = null, rows = [], stages = [], cards = {};
+    var remote = null, editing = false, fb = null, rows = [], openName = null, current = null;
 
     function store(key, value) {
       try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
@@ -188,9 +256,15 @@
       if (!https(url)) return el("span", cls, text);
       var a = el("a", cls, text); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
     }
-    function picture(url, cls, alt) {
+    function useOtherSize(img) {          // the large picture failed: the store's own smaller one, then nothing
+      var small = img.dataset.small;
+      if (small && img.getAttribute("src") !== small) { delete img.dataset.small; img.src = small; return; }
+      img.style.visibility = "hidden";
+    }
+    function picture(url, cls, alt, small) {
       var img = el("img", cls); img.referrerPolicy = "no-referrer"; img.loading = "lazy"; img.decoding = "async"; img.alt = alt || "";
-      img.addEventListener("error", function () { img.style.visibility = "hidden"; });
+      if (small && small !== url) img.dataset.small = small;
+      img.addEventListener("error", function () { useOtherSize(img); });
       img.src = url; return img;
     }
     var ticks = {};
@@ -257,16 +331,18 @@
       node.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === node) { e.preventDefault(); fn(); } });
     }
     var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData);
-    function keepVisible(box) {          // move the page only when most of the big view is off the screen
-      var r = box.getBoundingClientRect(), h = window.innerHeight, seen = Math.min(r.bottom, h) - Math.max(r.top, 0);
-      if (seen < r.height * 0.6) window.scrollBy({ top: r.top < 0 ? r.top - 4 : Math.min(r.top - 4, r.bottom - h + 4), behavior: "smooth" });
+    function keepVisible(box) {          // move the sheet only when most of the big view is out of sight
+      var sc = $("sheet-body"), r = box.getBoundingClientRect(), s = sc.getBoundingClientRect();
+      if (Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) < r.height * 0.6)
+        sc.scrollBy({ top: r.top < s.top ? r.top - s.top - 4 : Math.min(r.top - s.top - 4, r.bottom - s.bottom + 4), behavior: "smooth" });
     }
     function reveal(row, smooth) {       // scroll a store list (only the list, never the page) until this row shows
       var ul = row && row.parentNode;
       if (!ul || ul.scrollHeight <= ul.clientHeight) return;
-      var top = row.getBoundingClientRect().top - ul.getBoundingClientRect().top - ul.clientTop;
-      if (top >= 0 && top + row.offsetHeight <= ul.clientHeight) return;
-      ul.scrollTo({ top: ul.scrollTop + top - Math.max(0, (ul.clientHeight - row.offsetHeight) / 3), behavior: smooth ? "smooth" : "auto" });
+      var top = row.getBoundingClientRect().top - ul.getBoundingClientRect().top - ul.clientTop, bottom = top + row.offsetHeight;
+      if (top >= 0 && bottom <= ul.clientHeight) return;
+      var move = top < 0 ? top - 4 : Math.min(top - 4, bottom - ul.clientHeight + 4);        // as little as needed
+      ul.scrollTo({ top: ul.scrollTop + move, behavior: smooth ? "smooth" : "auto" });
     }
     function perText(p) { return money(p.per) + (p.unit === "each" ? " each" : "/100\u00a0" + p.unit); }
     function pickButton(name, row, on, small) {
@@ -284,22 +360,22 @@
       vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.preload = "none";
       vid.setAttribute("muted", ""); vid.setAttribute("playsinline", "");
       img.referrerPolicy = "no-referrer"; img.decoding = "async";
-      img.addEventListener("error", function () { img.style.visibility = "hidden"; });
+      img.addEventListener("error", function () { useOtherSize(img); });
       media.appendChild(vid); media.appendChild(img); media.appendChild(empty); media.appendChild(shot);
       media.addEventListener("click", function () { if (!vid.hidden) { if (vid.paused) vid.play().catch(function () {}); else vid.pause(); } });
-      media._state = state; box.appendChild(media); box.appendChild(now);
+      box.appendChild(media); box.appendChild(now);
       return {
-        el: box, media: media,
+        el: box,
         show: function (row, byTap) {
           var src = row.img ? bigger(row.img) : "", video = videoOf(row.img);
           if (!video) { vid.pause(); vid.hidden = true; }
           else {
             if (vid.getAttribute("src") !== video) { vid.pause(); vid.poster = src; vid.setAttribute("src", video); }
             vid.hidden = false; vid.setAttribute("aria-label", v.name + ", " + row.store);
-            if (byTap || (state.visible && !quiet)) vid.play().catch(function () {});
+            if (byTap || !quiet) vid.play().catch(function () {});
           }
           img.hidden = !!video || !src;
-          if (!img.hidden && img.getAttribute("src") !== src) { img.style.visibility = ""; img.alt = v.name + (row.store ? ", " + row.store : ""); img.src = src; }
+          if (!img.hidden && img.getAttribute("src") !== src) { img.style.visibility = ""; img.alt = v.name + (row.store ? ", " + row.store : ""); img.dataset.small = row.img; img.src = src; }
           empty.hidden = !!(video || src);
           empty.textContent = empty.hidden ? "" : row.none ? row.store + ": " + row.none : (row.store ? row.store + ": no picture" : "No picture yet");
           shot.hidden = !src;
@@ -362,7 +438,7 @@
       return out.concat(none.map(function (p) { return { row: p }; }));
     }
     function summary() {
-      var n = rows.filter(function (r) { return r.input.checked; }).length;
+      var n = rows.filter(function (r) { return ticks[r.name]; }).length;
       countEl.textContent = n === rows.length && n > 0 ? "All " + n + " ticked" : n + " of " + rows.length + " ticked";
       clearBtn.disabled = n === 0;
     }
@@ -370,13 +446,14 @@
     // A swipe or wheel at the end of a store list must not move the page. overscroll-behavior does that in current browsers;
     // this does it for the ones without it (older iPhones).
     var NEEDS_GUARD = !(window.CSS && CSS.supports && CSS.supports("overscroll-behavior", "contain"));
-    function keepInside(ul) {
+    function keepInside(ul, inner) {           // inner: its own scroll boxes handle themselves
       var atEnd = function (down) { return ul.scrollHeight > ul.clientHeight && (down ? ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 1 : ul.scrollTop <= 0); };
-      ul.addEventListener("wheel", function (e) { if (!e.ctrlKey && e.deltaY && atEnd(e.deltaY > 0)) e.preventDefault(); }, { passive: false });
+      var skip = function (e) { return inner && e.target.closest && e.target.closest(inner); };
+      ul.addEventListener("wheel", function (e) { if (!skip(e) && !e.ctrlKey && e.deltaY && atEnd(e.deltaY > 0)) e.preventDefault(); }, { passive: false });
       var y = null;
       ul.addEventListener("touchstart", function (e) { y = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
       ul.addEventListener("touchmove", function (e) {
-        if (y === null || e.touches.length !== 1 || !e.cancelable) return;
+        if (y === null || e.touches.length !== 1 || !e.cancelable || skip(e)) return;
         var down = y - e.touches[0].clientY;                 // > 0: the finger moved up (further down the list)
         if (down && atEnd(down > 0)) e.preventDefault();
       }, { passive: false });
@@ -419,21 +496,70 @@
       return ul;
     }
 
-    function card(item, i) {
-      var v = view(item), prices = v.prices || [];
-      var li = el("li", "item"), head = el("label", "head");
-      head.htmlFor = "item-" + i;
-      var title = el("div", "title"), names = el("div", "names");
-      names.appendChild(el("span", "en", v.name));
-      if (v.vi) { var viEl = el("span", "vi", v.vi); viEl.lang = "vi"; names.appendChild(viEl); }
-      var input = el("input", "tick"); input.type = "checkbox"; input.id = "item-" + i; input.checked = !!ticks[v.name];
+    // ---------------------------------------------------------------- the grid: one small card per item
+    function findItem(name) {
+      var want = String(name || "").toLowerCase();
+      return listItems().filter(function (i) { return i.name.toLowerCase() === want; })[0] || null;
+    }
+    function chosenRow(v) { return v.pick ? (rowFor(v.pick, v.prices || []) || Object.assign({ gone: true }, v.pick)) : null; }
+    function tickMark() {
       var box = el("span", "box"); box.setAttribute("aria-hidden", "true");
       box.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.8 4.8L19 7"/></svg>';
-      title.appendChild(names); title.appendChild(input); title.appendChild(box);
-      head.appendChild(title); li.appendChild(head);
+      return box;
+    }
+    function tile(item) {
+      var v = view(item), prices = v.prices || [], chosen = chosenRow(v), best = cheapest(prices), low = lowestPrice(prices);
+      var row = chosen || (best && best.rows[0]) || (low && low.rows[0]) || null;
+      var li = el("li", "tile"); li.dataset.name = v.name;
+      var open = el("button", "open"); open.type = "button";
+      var pic = el("span", "tpic"), src = chosen && https(chosen.img) ? chosen.img : v.image;       // Jason's pick shows ITS picture
+      if (https(src)) pic.appendChild(picture(bigger(src), "", "", src));
+      else pic.appendChild(el("span", "nopic", v.name.slice(0, 1).toUpperCase()));
+      var info = el("span", "info");
+      info.appendChild(el("span", "en", v.name));
+      if (v.vi) { var vi = el("span", "vi", v.vi); vi.lang = "vi"; info.appendChild(vi); }
+      var cost = el("span", "cost" + (chosen ? " picked" : ""));
+      if (row && row.price) { cost.appendChild(el("b", "", (chosen ? "\u2605 " : "") + money(row.price))); cost.appendChild(el("small", "", row.store)); }
+      else cost.appendChild(el("small", "", "no price yet"));
+      info.appendChild(cost);
+      open.appendChild(pic); open.appendChild(info);
+      open.setAttribute("aria-label", v.name + (v.vi ? ", " + v.vi : "") +
+        (row && row.price ? (chosen ? ". Jason's pick: " : ". Best value: ") + row.store + " " + money(row.price) : "") + ". Open");
+      open.addEventListener("click", function () { openItem(v.name); });
+      var tickb = el("button", "tickbtn"); tickb.type = "button"; tickb.setAttribute("aria-label", "Tick " + v.name);
+      tickb.appendChild(tickMark());
+      tickb.addEventListener("click", function () { setTick(v.name, !ticks[v.name]); });
+      li.appendChild(open); li.appendChild(tickb);
+      function sync() { var on = !!ticks[v.name]; li.classList.toggle("on", on); tickb.setAttribute("aria-pressed", String(on)); }
+      sync(); rows.push({ name: v.name, sync: sync });
+      return li;
+    }
+    function setTick(name, on) {
+      var item = findItem(name);
+      if (!item) return false;
+      if (on) ticks[item.name] = true; else delete ticks[item.name];
+      store(KEY, JSON.stringify(ticks));
+      rows.forEach(function (r) { r.sync(); });
+      syncSheetTick(); summary();
+      return true;
+    }
 
-      var chosen = v.pick ? (rowFor(v.pick, prices) || Object.assign({ gone: true }, v.pick)) : null;
-      var state = { visible: false, chosenKey: chosen ? rowKey(chosen) : "", rows: {} };
+    // ---------------------------------------------------------------- one item opened: the big view and its stores
+    function sortBar() {
+      var bar = el("div", "sort"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Sort prices by");
+      var mark = el("span", "", "\u21c5"); mark.setAttribute("aria-hidden", "true"); bar.appendChild(mark);       // sort
+      [["store", "Popular"], ["value", "Best value"], ["price", "Lowest price"]].forEach(function (s) {
+        var b = el("button", "", s[1]); b.type = "button"; b.dataset.sort = s[0];
+        b.setAttribute("aria-pressed", String(s[0] === sortMode));
+        b.addEventListener("click", function () { setSort(s[0]); });
+        bar.appendChild(b);
+      });
+      return bar;
+    }
+    function detail(item) {
+      var v = view(item), prices = v.prices || [], chosen = chosenRow(v);
+      var box = el("div", "item sheet-inner");
+      var state = { chosenKey: chosen ? rowKey(chosen) : "", rows: {} };
       var start = prices.filter(function (r) { return rowKey(r) === shown[v.name]; })[0] || startRow(v, chosen);
       var stage = bigView(v, state);
       function mark(key) { Object.keys(state.rows).forEach(function (k) { state.rows[k].classList.toggle("sel", k === key); }); }
@@ -443,99 +569,128 @@
         if (byTap) { keepVisible(stage.el); reveal(state.rows[rowKey(row)], true); }
       }
 
-      if (editing) li.appendChild(editControls(item, li));
+      if (editing) box.appendChild(editControls(item));
+      if (start) box.appendChild(stage.el);
 
       var best = cheapest(prices), low = lowestPrice(prices);
       var stores = function (found) { return found.map(function (p) { return p.store; }).filter(function (n, k, all) { return all.indexOf(n) === k; }).join(" / "); };
       if (chosen) {
-        var mine = el("p", "chosen", "\u2605 Jason's pick (Jason ch\u1ecdn): " + chosen.store + (chosen.price ? " " + money(chosen.price) : "") + (chosen.size ? " for " + nb(chosen.size) : ""));
+        var mine = el("p", "chosen", "\u2605 Jason ch\u1ecdn: " + chosen.store + (chosen.price ? " " + money(chosen.price) : "") + (chosen.size ? " \u00b7 " + nb(chosen.size) : ""));
         tappable(mine, function () { go(chosen, true); });
-        li.appendChild(mine);
+        box.appendChild(mine);
       }
       if (best) {
         var one = best.rows[0];
-        var bp = el("p", "best", "\u2605 Best value (r\u1ebb nh\u1ea5t): " + stores(best.rows) + " " + money(one.price) +
-          (one.size ? " for " + nb(one.size) : "") + " = " + perText({ per: best.per, unit: best.unit }));
+        var bp = el("p", "best", "\u2605 Best value (r\u1ebb nh\u1ea5t): " + stores(best.rows) + " " + money(one.price) + " \u00b7 " + perText({ per: best.per, unit: best.unit }));
         tappable(bp, function () { go(one, true); });
-        li.appendChild(bp);
+        box.appendChild(bp);
       }
       if (low) {
         var cheap = low.rows[0];
-        var lp = el("p", "also-line", "Lowest price (gi\u00e1 th\u1ea5p nh\u1ea5t): " + stores(low.rows) + " " + money(low.price) + (cheap.size ? " for " + nb(cheap.size) : ""));
+        var lp = el("p", "also-line", "Lowest price (gi\u00e1 th\u1ea5p nh\u1ea5t): " + stores(low.rows) + " " + money(low.price) + (cheap.size ? " \u00b7 " + nb(cheap.size) : ""));
         tappable(lp, function () { go(cheap, true); });
-        li.appendChild(lp);
+        box.appendChild(lp);
       }
-      if (v.tip) li.appendChild(el("p", "tip", v.tip));
-      if (start) li.appendChild(stage.el);
+      if (v.tip) box.appendChild(el("p", "tip", v.tip));
       var listBox = null;
       if (prices.length) {
-        var det = el("details"); det.open = true;
-        det.appendChild(el("summary", "", (prices.length > 1 ? "All " + prices.length + " prices" : "Price") + " (t\u1ea5t c\u1ea3 gi\u00e1): swipe the box, tap one to see it above"));
+        box.appendChild(sortBar());
+        var wrap = el("div", "listwrap");
+        wrap.appendChild(el("p", "listhead", (prices.length > 1 ? "All " + prices.length + " prices" : "Price") + " (t\u1ea5t c\u1ea3 gi\u00e1): tap one to see it"));
         listBox = priceList(v.name, prices, best, state, go);
-        det.appendChild(listBox);
-        li.appendChild(det);
+        wrap.appendChild(listBox);
+        box.appendChild(wrap);
       } else {
-        li.appendChild(el("p", "noprices", "No prices yet (ch\u01b0a c\u00f3 gi\u00e1)."));
+        box.appendChild(el("p", "noprices", "No prices yet (ch\u01b0a c\u00f3 gi\u00e1)."));
       }
-      if (start) { stage.show(start, false); mark(rowKey(start)); stages.push(stage); }
-      function sync() { li.classList.toggle("on", input.checked); }
-      input.addEventListener("change", function () {
-        if (input.checked) ticks[v.name] = true; else delete ticks[v.name];
-        store(KEY, JSON.stringify(ticks)); sync(); summary();
-      });
-      sync();
-      rows.push({ input: input, sync: sync });
-      cards[v.name] = { prices: prices, go: go, chosen: chosen, list: listBox, first: start && state.rows[rowKey(start)] };
-      return li;
+      if (start) { stage.show(start, false); mark(rowKey(start)); }
+      current = { name: v.name, go: go, list: listBox, first: start && state.rows[rowKey(start)] };
+      return box;
     }
 
+    // ---------------------------------------------------------------- the sheet that holds the open item
+    var sheet = $("sheet"), sheetBody = $("sheet-body");
+    function syncSheetTick() {
+      if (openName === null) return;
+      var on = !!ticks[openName];
+      sheet.classList.toggle("on", on);
+      $("sheet-tick").setAttribute("aria-pressed", String(on));
+      if (sheetBody.firstChild) sheetBody.firstChild.classList.toggle("on", on);
+    }
+    function showDetail(keep) {              // draw the open item into the sheet; false when it is not on the list
+      var item = findItem(openName);
+      if (!item) return false;
+      openName = item.name;
+      sheetBody.textContent = ""; current = null;
+      sheetBody.appendChild(detail(item));
+      $("sheet-name").textContent = item.name; $("sheet-vi").textContent = item.vi || "";
+      $("sheet-tick").setAttribute("aria-label", "Tick " + item.name);
+      syncSheetTick();
+      sheet.hidden = false; document.documentElement.classList.add("sheet-open");
+      if (keep) { sheetBody.scrollTop = keep.body; if (current.list && keep.list !== undefined) current.list.scrollTop = keep.list; }
+      else { sheetBody.scrollTop = 0; reveal(current.first); }
+      return true;
+    }
+    function hideSheet() {
+      var was = openName;
+      openName = null; current = null; sheetBody.textContent = "";                                  // the video stops
+      sheet.hidden = true; document.documentElement.classList.remove("sheet-open");
+      Array.prototype.forEach.call(list.children, function (li) { if (li.dataset.name === was) li.firstChild.focus({ preventScroll: true }); });
+    }
+    function openItem(name) {
+      var item = findItem(name);
+      if (!item) return false;
+      var first = openName === null;
+      openName = item.name;
+      history[first ? "pushState" : "replaceState"]({ buylist: item.name }, "", "#" + encodeURIComponent(item.name));
+      showDetail(null);
+      $("sheet-close").focus({ preventScroll: true });
+      return true;
+    }
+    function closeItem() {
+      if (openName === null) return;
+      var pushed = history.state && history.state.buylist;
+      hideSheet();                                            // at once, so a redraw cannot close it twice
+      if (pushed) history.back();                             // the phone's Back button does the same
+      else if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    }
+    window.addEventListener("popstate", function () {
+      var name = history.state && history.state.buylist;
+      if (name) { openName = name; if (!showDetail(null)) openName = null; }
+      else if (openName !== null) hideSheet();
+    });
+    $("sheet-close").addEventListener("click", closeItem);
+    $("sheet-tick").appendChild(tickMark());
+    $("sheet-tick").addEventListener("click", function () { if (openName !== null) setTick(openName, !ticks[openName]); });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) closeItem(); });          // PC: click beside it
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openName !== null) closeItem(); });
+    if (NEEDS_GUARD) keepInside(sheetBody, "ul.rows");
+
     function render(fresh) {
-      if (observer) observer.disconnect();
-      var tops = {};                                    // a redraw keeps each store list where it was (not after a new sort)
-      if (!fresh) Object.keys(cards).forEach(function (n) { if (cards[n].list) tops[n] = cards[n].list.scrollTop; });
-      stages = []; rows = []; cards = {};
+      var keep = current ? { body: sheetBody.scrollTop, list: !fresh && current.list ? current.list.scrollTop : undefined } : null;
+      rows = [];
       list.textContent = "";
-      listItems().forEach(function (item, i) { list.appendChild(card(item, i)); });
-      Object.keys(cards).forEach(function (n) {
-        var c = cards[n];
-        if (!c.list) return;
-        if (tops[n] !== undefined) c.list.scrollTop = tops[n]; else if (!fresh) reveal(c.first);
-      });
+      listItems().forEach(function (item) { list.appendChild(tile(item)); });
       summary();
-      if ("IntersectionObserver" in window && stages.length) {
-        observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            var state = e.target._state, vid = e.target.querySelector("video");
-            state.visible = e.isIntersecting;
-            if (!e.isIntersecting) vid.pause(); else if (!vid.hidden && !quiet) vid.play().catch(function () {});
-          });
-        }, { threshold: 0.4 });
-        stages.forEach(function (s) { observer.observe(s.media); });
-      }
       $("credit").textContent = "Pictures: each store's own website. " + (Object.keys(VIDEOS).length ? "Videos made with Meta AI from those pictures. " : "") +
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
       renderHidden();
+      if (openName !== null && !showDetail(keep) && (remote || !cfg.firebase)) closeItem();
     }
 
     function clearTicks() {
       ticks = {}; store(KEY, "{}");
-      rows.forEach(function (r) { r.input.checked = false; r.sync(); });
-      summary();
+      rows.forEach(function (r) { r.sync(); });
+      syncSheetTick(); summary();
     }
     clearBtn.addEventListener("click", clearTicks);
-    var sortButtons = Array.prototype.slice.call(document.querySelectorAll(".sort button"));
     function setSort(mode) {
       sortMode = mode === "value" || mode === "price" ? mode : "store";
       store("buylist-sort", sortMode);
-      sortButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode)); });
       render(true);
       return sortMode;
     }
-    sortButtons.forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode));
-      b.addEventListener("click", function () { setSort(b.dataset.sort); });
-    });
 
     // ---------------------------------------------------------------- editing (the owner's Google account, saved in Firebase)
     var toastTimer = 0;
@@ -650,8 +805,13 @@
         newName = String(newName || "").trim() || s.items[i].name;
         var other = indexOfName(s.items, newName);
         if (other >= 0 && other !== i) return Promise.reject(new Error(newName + " is already on the list"));
+        var old = s.items[i].name, was = openName;
         s.items[i].name = newName; if (vi !== undefined && vi !== null) s.items[i].vi = String(vi).trim();
-        return save(s, "Changed.");
+        if (was !== null && was === old) {
+          openName = newName; shown[newName] = shown[old];
+          history.replaceState({ buylist: newName }, "", "#" + encodeURIComponent(newName));
+        }
+        return save(s, "Changed.").catch(function (e) { openName = was; throw e; });
       },
       setPicture: function (name, product, url) {
         var s = state(), i = indexOfName(s.items, name);
@@ -682,14 +842,17 @@
         return save(s, s.items[i].name + ": no pick now.");
       }
     };
-    edit.show = function (name, storeName, which) {       // the big view of one item shows this store (no sign-in needed)
-      var c = cards[Object.keys(cards).filter(function (n) { return n.toLowerCase() === String(name).toLowerCase(); })[0]];
-      var want = String(storeName || "").toLowerCase();
-      var row = c && c.prices.filter(function (r) { return r.store.toLowerCase() === want && (!which || r.url === which || r.product === which); })[0];
+    edit.show = function (name, storeName, which) {       // open an item and show this store in its big view
+      var item = findItem(name), want = String(storeName || "").toLowerCase();
+      var row = item && (view(item).prices || []).filter(function (r) { return r.store.toLowerCase() === want && (!which || r.url === which || r.product === which); })[0];
       if (!row) return false;
-      c.go(row, true);
+      if (openName !== item.name) openItem(item.name);
+      current.go(row, true);
       return true;
     };
+    edit.open = openItem;
+    edit.close = closeItem;
+    edit.tick = function (name, on) { var item = findItem(name); return !!item && setTick(name, on === undefined ? !ticks[item.name] : !!on); };
     edit.picks = function () { return listItems().filter(function (i) { return i.pick; }).map(function (i) { return { name: i.name, store: i.pick.store, product: i.pick.product }; }); };
     edit.history = function () { return (remote && remote.log) || []; };
     edit.archived = function () { return ((remote && remote.archived) || []).map(function (i) { return i.name; }); };
@@ -700,7 +863,7 @@
     window.buylistEdit = edit;   // every button of the page, for scripts
 
     function editControls(item) {
-      var wrap = el("div"), bar = el("div", "edits"), boxEl = el("div", "editbox");
+      var wrap = el("div", "owner"), bar = el("div", "edits"), boxEl = el("div", "editbox");
       var rename = el("button", "tool", "Rename"), pic = el("button", "tool", "Picture"), keep = el("button", "tool", "Archive"), rm = el("button", "tool danger", "Remove");
       rename.type = pic.type = keep.type = rm.type = "button";
       keep.addEventListener("click", function () { edit.archive(item.name).catch(function (e) { say(e.message); }); });
@@ -800,6 +963,7 @@
     $("signout").addEventListener("click", function () { if (fb) fb.A.signOut(fb.auth); });
     $("editbtn").hidden = !cfg.firebase;
 
+    try { openName = (history.state && history.state.buylist) || decodeURIComponent(location.hash.slice(1)) || null; } catch (e) { openName = null; }
     render();
     if (cfg.firebase) loadFirebase().catch(function (e) { console.warn("Firebase not loaded:", e.message); });
   })();
