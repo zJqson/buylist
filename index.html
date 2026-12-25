@@ -37,7 +37,12 @@
     button.danger { color: var(--danger); }
     button.link { background: none; border: 0; padding: 6px 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
     input[type="text"], input[type="url"] { width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
-    .seen { margin: 10px 0 14px; font-size: .85rem; color: var(--muted); }
+    .seen { margin: 10px 0 8px; font-size: .85rem; color: var(--muted); }
+    .sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: .9rem; color: var(--muted); }
+    .sort button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .sort button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    ul.rows li.group { display: block; padding: 8px 4px 2px; font-weight: 700; font-size: .82rem; color: var(--muted); border-top: 1px solid var(--border); }
+    .also-line { margin: 0 14px 6px; font-size: .84rem; color: var(--muted); }
     .panel { border: 2px solid var(--border); border-radius: 16px; background: var(--surface); padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
     .panel[hidden] { display: none; }
     .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -101,6 +106,12 @@
       </div>
     </header>
     <p class="seen" id="seen"></p>
+    <div class="sort" role="group" aria-label="Sort prices by">
+      <span>Sort prices (xếp giá):</span>
+      <button type="button" data-sort="store">Popular stores</button>
+      <button type="button" data-sort="value">Best value</button>
+      <button type="button" data-sort="price">Lowest price</button>
+    </div>
 
     <form class="panel" id="addform" hidden>
       <strong>Add an item</strong>
@@ -180,11 +191,44 @@
         tip: b ? b.tip : (it.row ? "Price from " + it.row.store + " only (" + (it.added || "") + "). Other stores not checked." : "")
       };
     }
+    var UNIT_NAME = { g: "per 100\u00a0g", mL: "per 100\u00a0mL", each: "each" };
+    function priced(prices) { return prices.filter(function (p) { return !p.none && !p.skip && p.price > 0; }); }
+    function mainUnit(prices) {               // grams, millilitres or pieces: only like units are compared
+      var count = {}, best = "";
+      priced(prices).forEach(function (p) { if (p.per > 0 && p.unit) { count[p.unit] = (count[p.unit] || 0) + 1; } });
+      Object.keys(count).forEach(function (u) { if (!best || count[u] > count[best]) best = u; });
+      return best;
+    }
     function cheapest(prices) {
-      var r = prices.filter(function (p) { return p.per > 0 && !p.skip && !p.none; });
+      var u = mainUnit(prices);
+      var r = priced(prices).filter(function (p) { return p.per > 0 && p.unit === u; });
       if (!r.length) return null;
       var m = Math.min.apply(null, r.map(function (p) { return p.per; }));
-      return { per: m, rows: r.filter(function (p) { return p.per === m; }) };
+      return { per: m, unit: u, rows: r.filter(function (p) { return p.per === m; }) };
+    }
+    function lowestPrice(prices) {
+      var r = priced(prices);
+      if (!r.length) return null;
+      var m = Math.min.apply(null, r.map(function (p) { return p.price; }));
+      return { price: m, rows: r.filter(function (p) { return p.price === m; }) };
+    }
+    var sortMode = store("buylist-sort");
+    if (sortMode !== "value" && sortMode !== "price") sortMode = "store";
+    function arranged(prices) {               // [{head: "..."}] or [{row: price row}]
+      if (sortMode === "store") return prices.map(function (p) { return { row: p, also: p.also }; });
+      var none = prices.filter(function (p) { return p.none; }), rest = prices.filter(function (p) { return !p.none; });
+      if (sortMode === "price") {
+        rest.sort(function (a, b) { return (a.price || 1e9) - (b.price || 1e9); });
+        return rest.concat(none).map(function (p) { return { row: p }; });
+      }
+      var out = [], units = [mainUnit(prices)].concat(Object.keys(UNIT_NAME)).filter(function (u, i, all) { return u && all.indexOf(u) === i; });
+      units.forEach(function (u) {
+        var g = rest.filter(function (p) { return p.per > 0 && p.unit === u; }).sort(function (a, b) { return a.per - b.per || a.price - b.price; });
+        if (g.length) { out.push({ head: "Best value " + UNIT_NAME[u] }); g.forEach(function (p) { out.push({ row: p }); }); }
+      });
+      var other = rest.filter(function (p) { return !(p.per > 0 && p.unit); }).sort(function (a, b) { return a.price - b.price; });
+      if (other.length) { out.push({ head: "Size not known (not compared)" }); other.forEach(function (p) { out.push({ row: p }); }); }
+      return out.concat(none.map(function (p) { return { row: p }; }));
     }
     function summary() {
       var n = rows.filter(function (r) { return r.input.checked; }).length;
@@ -194,24 +238,25 @@
 
     function priceList(prices, best) {
       var ul = el("ul", "rows");
-      prices.forEach(function (p) {
-        var li = el("li", (p.also ? "also " : "") + (best && best.rows.indexOf(p) >= 0 ? "star" : ""));
+      arranged(prices).forEach(function (entry) {
+        if (entry.head) { ul.appendChild(el("li", "group", entry.head)); return; }
+        var p = entry.row, also = entry.also;
+        var li = el("li", (also ? "also " : "") + (best && best.rows.indexOf(p) >= 0 ? "star" : ""));
         li.appendChild(https(p.img) ? picture(p.img, "pic", p.store + " " + (p.product || "")) : el("span"));
         var left = el("div");
-        if (!p.also) { var s = el("div", "store"); s.appendChild(link(p.url, p.store, "")); left.appendChild(s); }
+        if (!also) { var s = el("div", "store"); s.appendChild(link(p.url, p.store, "")); left.appendChild(s); }
         if (p.none) {
-          if (p.also) left.appendChild(el("div", "prod", p.none));
-          else left.appendChild(el("div", "prod", p.none));
+          left.appendChild(el("div", "prod", p.none));
           li.appendChild(left); li.appendChild(el("span"));
         } else {
           var d = el("div", "prod");
           var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "");
-          d.appendChild(p.also ? link(p.url, label, "") : document.createTextNode(label));
+          d.appendChild(also ? link(p.url, label, "") : document.createTextNode(label));
           left.appendChild(d);
           var right = el("div", "price");
           if (p.was) right.appendChild(el("span", "was", money(p.was)));
           right.appendChild(document.createTextNode(p.price ? money(p.price) : "?"));
-          if (p.per) right.appendChild(el("span", "per", money(p.per) + "/100\u00a0" + p.unit));
+          if (p.per) right.appendChild(el("span", "per", money(p.per) + (p.unit === "each" ? " each" : "/100\u00a0" + p.unit)));
           li.appendChild(left); li.appendChild(right);
         }
         ul.appendChild(li);
@@ -248,11 +293,16 @@
 
       if (editing) li.appendChild(editControls(item, li));
 
-      var prices = v.prices || [], best = cheapest(prices);
+      var prices = v.prices || [], best = cheapest(prices), low = lowestPrice(prices);
+      var names = function (rows) { return rows.map(function (p) { return p.store; }).filter(function (n, k, all) { return all.indexOf(n) === k; }).join(" / "); };
       if (best) {
         var one = best.rows[0];
-        li.appendChild(el("p", "best", "\u2605 Cheapest (r\u1ebb nh\u1ea5t): " + best.rows.map(function (p) { return p.store; }).join(" / ") + " " +
-          money(one.price) + (one.size ? " for " + nb(one.size) : "") + " = " + money(best.per) + "/100\u00a0" + one.unit));
+        li.appendChild(el("p", "best", "\u2605 Best value (r\u1ebb nh\u1ea5t): " + names(best.rows) + " " + money(one.price) +
+          (one.size ? " for " + nb(one.size) : "") + " = " + money(best.per) + (best.unit === "each" ? " each" : "/100\u00a0" + best.unit)));
+      }
+      if (low) {
+        var cheap = low.rows[0];
+        li.appendChild(el("p", "also-line", "Lowest price (gi\u00e1 th\u1ea5p nh\u1ea5t): " + names(low.rows) + " " + money(low.price) + (cheap.size ? " for " + nb(cheap.size) : "")));
       }
       if (v.tip) li.appendChild(el("p", "tip", v.tip));
       if (prices.length) {
@@ -298,6 +348,18 @@
       summary();
     }
     clearBtn.addEventListener("click", clearTicks);
+    var sortButtons = Array.prototype.slice.call(document.querySelectorAll(".sort button"));
+    function setSort(mode) {
+      sortMode = mode === "value" || mode === "price" ? mode : "store";
+      store("buylist-sort", sortMode);
+      sortButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode)); });
+      render();
+      return sortMode;
+    }
+    sortButtons.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode));
+      b.addEventListener("click", function () { setSort(b.dataset.sort); });
+    });
 
     // ---------------------------------------------------------------- editing (the owner's Google account, saved in Firebase)
     function say(text) { $("edit-msg").textContent = text || ""; }
@@ -405,6 +467,7 @@
     edit.history = function () { return (remote && remote.log) || []; };
     edit.theme = setTheme;
     edit.clearTicks = clearTicks;
+    edit.sort = setSort;
     edit.signOut = function () { return fb ? fb.A.signOut(fb.auth) : Promise.resolve(); };
     window.buylistEdit = edit;   // every button of the page, for scripts
 

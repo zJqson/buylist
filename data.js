@@ -447,7 +447,6 @@ window.BUYLIST = {
    "name": "Pepper flakes",
    "vi": "Ớt khô mảnh",
    "image": "https://digital.loblaws.ca/PCX/20617710_EA/en/1/20617710_en_front_400.png",
-   "tip": "Small bag, lowest price: Save-On-Foods $2.39 (200 g).",
    "prices": [
     {
      "store": "Costco",
