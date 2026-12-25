@@ -4,506 +4,247 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
   <title>Buylist</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Cpath d='M18 33l10 10 18-22' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #f5f5f2;
-      --surface: #ffffff;
-      --surface-checked: #eff7f1;
-      --text: #16181a;
-      --text-muted: #525960;
-      --border: #dcdcd6;
-      --border-checked: #86c99b;
-      --accent: #15803d;
-      --accent-text: #ffffff;
-      --check-bg: #ffffff;
-      --check-border: #8a9299;
-      --btn-bg: #ffffff;
-      --btn-border: #c9cec9;
-      --btn-text: #1f2428;
-      --btn-disabled: #8f969c;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-      --focus: #2563eb;
+      --bg: #f5f5f2; --surface: #ffffff; --checked: #eff7f1; --text: #16181a; --muted: #525960; --border: #dcdcd6;
+      --border-on: #86c99b; --accent: #15803d; --accent-text: #ffffff; --best: #e7f6ec; --check: #8a9299; --focus: #2563eb;
     }
-
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #111315;
-        --surface: #1b1f23;
-        --surface-checked: #15241b;
-        --text: #f3f5f7;
-        --text-muted: #adb5bd;
-        --border: #2e343b;
-        --border-checked: #2f7d4d;
-        --accent: #22c55e;
-        --accent-text: #06210f;
-        --check-bg: #111315;
-        --check-border: #6c757d;
-        --btn-bg: #1b1f23;
-        --btn-border: #3c434b;
-        --btn-text: #f3f5f7;
-        --btn-disabled: #6c757d;
-        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-        --focus: #60a5fa;
+      :root:not([data-theme="light"]) {
+        --bg: #111315; --surface: #1b1f23; --checked: #15241b; --text: #f3f5f7; --muted: #adb5bd; --border: #2e343b;
+        --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa;
       }
     }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
+    :root[data-theme="dark"] {
+      --bg: #111315; --surface: #1b1f23; --checked: #15241b; --text: #f3f5f7; --muted: #adb5bd; --border: #2e343b;
+      --border-on: #2f7d4d; --accent: #22c55e; --accent-text: #06210f; --best: #16331f; --check: #6c757d; --focus: #60a5fa;
     }
-
-    html {
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.35;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding:
-        max(18px, env(safe-area-inset-top))
-        max(14px, env(safe-area-inset-right))
-        max(28px, env(safe-area-inset-bottom))
-        max(14px, env(safe-area-inset-left));
-    }
-
-    .header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .title-group {
-      min-width: 0;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .count {
-      margin: 4px 0 0;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .clear-btn {
-      appearance: none;
-      min-height: 48px;
-      padding: 0 18px;
-      border-radius: 12px;
-      border: 1.5px solid var(--btn-border);
-      background-color: var(--btn-bg);
-      color: var(--btn-text);
-      font: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .clear-btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .clear-btn:disabled {
-      color: var(--btn-disabled);
-      cursor: default;
-      opacity: 0.7;
-    }
-
-    .clear-btn:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 108px;
-      padding: 10px 14px 10px 10px;
-      border-radius: 16px;
-      background-color: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    .card:active {
-      transform: scale(0.985);
-    }
-
-    .card.is-checked {
-      background-color: var(--surface-checked);
-      border-color: var(--border-checked);
-    }
-
-    .card:focus-within {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .thumb {
-      flex: 0 0 84px;
-      width: 84px;
-      height: 84px;
-      border-radius: 12px;
-      object-fit: cover;
-      display: block;
-      background-color: var(--border);
-      transition: opacity 0.15s ease, filter 0.15s ease;
-    }
-
-    .card.is-checked .thumb {
-      opacity: 0.52;
-      filter: grayscale(35%);
-    }
-
-    .labels {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .name-en {
-      font-size: 1.25rem;
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--text);
-      overflow-wrap: break-word;
-    }
-
-    .name-vi {
-      font-size: 1.02rem;
-      font-weight: 500;
-      line-height: 1.25;
-      color: var(--text-muted);
-      overflow-wrap: break-word;
-    }
-
-    .card.is-checked .name-en,
-    .card.is-checked .name-vi {
-      text-decoration: line-through;
-      opacity: 0.62;
-    }
-
-    .checkbox-input {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-      margin: 0;
-      pointer-events: none;
-    }
-
-    .check-box {
-      flex: 0 0 38px;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      border: 2.5px solid var(--check-border);
-      background-color: var(--check-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .check-icon {
-      width: 22px;
-      height: 22px;
-      opacity: 0;
-      transform: scale(0.75);
-      transition: opacity 0.12s ease, transform 0.12s ease;
-    }
-
-    .card.is-checked .check-box {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .card.is-checked .check-icon {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .check-icon path {
-      fill: none;
-      stroke: var(--accent-text);
-      stroke-width: 3.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .credits {
-      margin-top: 26px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.72rem;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .credits p {
-      margin: 0;
-    }
-
-    .credits a {
-      color: inherit;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-    }
-
-    .noscript-msg {
-      padding: 16px;
-      border-radius: 12px;
-      background-color: var(--surface);
-      border: 1.5px solid var(--border);
-      font-size: 1rem;
-    }
-
-    @media (min-width: 440px) {
-      .thumb {
-        flex-basis: 94px;
-        width: 94px;
-        height: 94px;
-      }
-
-      .card {
-        min-height: 118px;
-        padding: 12px 16px 12px 12px;
-        gap: 16px;
-      }
-
-      .name-en {
-        font-size: 1.32rem;
-      }
-
-      .name-vi {
-        font-size: 1.06rem;
-      }
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.35; }
+    .app { width: 100%; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .count { margin: 4px 0 0; font-size: .95rem; color: var(--muted); }
+    .btns { display: flex; gap: 8px; }
+    button.tool { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    button.tool:disabled { opacity: .55; cursor: default; }
+    .seen { margin: 10px 0 14px; font-size: .85rem; color: var(--muted); }
+    ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    .item { border: 2px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; }
+    .item.on { border-color: var(--border-on); background: var(--checked); }
+    .head { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .media { position: relative; aspect-ratio: 4 / 3; background: var(--border); }
+    .media video, .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item.on .media { opacity: .45; filter: grayscale(40%); }
+    .title { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; }
+    .names { flex: 1 1 auto; min-width: 0; }
+    .en { display: block; font-size: 1.35rem; font-weight: 800; overflow-wrap: break-word; }
+    .vi { display: block; font-size: 1.05rem; color: var(--muted); overflow-wrap: break-word; }
+    .item.on .en, .item.on .vi { text-decoration: line-through; opacity: .65; }
+    input.tick { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .box { flex: 0 0 46px; height: 46px; border-radius: 13px; border: 2.5px solid var(--check); background: var(--surface); display: flex; align-items: center; justify-content: center; }
+    .box svg { width: 27px; height: 27px; opacity: 0; fill: none; stroke: var(--accent-text); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .item.on .box { background: var(--accent); border-color: var(--accent); }
+    .item.on .box svg { opacity: 1; }
+    input.tick:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .best { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; background: var(--best); font-size: .95rem; font-weight: 600; }
+    .tip { margin: 0 14px 6px; font-size: .82rem; color: var(--muted); }
+    details { padding: 0 10px 8px; }
+    summary { cursor: pointer; padding: 8px 4px; font-weight: 700; font-size: .95rem; color: var(--muted); }
+    ul.rows { list-style: none; margin: 0; padding: 0; }
+    ul.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 7px 4px; border-top: 1px solid var(--border); }
+    ul.rows li.star { background: var(--best); border-radius: 10px; }
+    ul.rows li.also { padding-left: 16px; border-top-style: dashed; }
+    .store { font-weight: 700; }
+    .store a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .prod { font-size: .84rem; color: var(--muted); overflow-wrap: break-word; }
+    .prod a { color: inherit; }
+    .price { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .per { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
+    .was { font-weight: 500; font-size: .8rem; color: var(--muted); text-decoration: line-through; margin-right: 4px; }
+    .none { grid-column: 1 / -1; font-size: .84rem; color: var(--muted); }
+    .noprices { padding: 0 14px 12px; color: var(--muted); font-size: .9rem; }
+    footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .72rem; line-height: 1.45; color: var(--muted); }
+    footer a { color: inherit; }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="header">
-      <div class="title-group">
+    <header>
+      <div>
         <h1>Buylist</h1>
-        <p class="count" id="tick-count" aria-live="polite">0 of 5 ticked</p>
+        <p class="count" id="count" aria-live="polite"></p>
       </div>
-      <button type="button" class="clear-btn" id="clear-btn">Clear ticks</button>
+      <div class="btns">
+        <button type="button" class="tool" id="theme" aria-label="Light or dark colours">&#9680;</button>
+        <button type="button" class="tool" id="clear">Clear ticks</button>
+      </div>
     </header>
-
-    <ul class="list" id="buylist" aria-label="Shopping items"></ul>
-
-    <noscript>
-      <p class="noscript-msg">Turn on JavaScript to show and tick items on this list.</p>
-    </noscript>
-
-    <footer class="credits">
-      <p>
-        Photos via Wikimedia Commons (cropped and resized; adapted photos share the same license):
-        Corn Tortilla: <a href="https://commons.wikimedia.org/wiki/File:Mexican_tortilla.jpg" rel="noopener noreferrer">David Bot&eacute; Estrada</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="noopener noreferrer">CC BY-SA 2.0</a>);
-        Banh mi bread: <a href="https://commons.wikimedia.org/wiki/File:Banh_mi_-_vietnamese_bread_-_(cut_out_from_flickr5607479129).jpg" rel="noopener noreferrer">Chris Conway, Hilleary Osheroff</a> (<a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener noreferrer">CC BY 2.0</a>);
-        Mayo: <a href="https://commons.wikimedia.org/wiki/File:Mayonnaise_(1).jpg" rel="noopener noreferrer">jules</a> (<a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener noreferrer">CC BY 2.0</a>);
-        Ground beef: <a href="https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg" rel="noopener noreferrer">Rainer Zenz</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener noreferrer">CC BY-SA 3.0</a>);
-        Pepper flakes: <a href="https://commons.wikimedia.org/wiki/File:2014_Dried_chilli_flakes.jpg" rel="noopener noreferrer">Takeaway</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>).
-      </p>
-    </footer>
+    <p class="seen" id="seen"></p>
+    <ul class="list" id="list" aria-label="Shopping items"></ul>
+    <noscript><p>Turn on JavaScript to show the list.</p></noscript>
+    <footer id="footer"></footer>
   </main>
 
+  <script src="data.js"></script>
   <script>
-    // Edit this list to add, remove, or rename items.
-    const ITEMS = [
-      { name: "Corn Tortilla", vi: "Bánh tortilla bắp (ngô)", image: "images/corn-tortilla.jpg" },
-      { name: "Banh mi bread", vi: "Bánh mì không (ổ)", image: "images/banh-mi-bread.jpg" },
-      { name: "Mayo", vi: "Sốt mayonnaise", image: "images/mayo.jpg" },
-      { name: "Ground beef", vi: "Thịt bò xay", image: "images/ground-beef.jpg" },
-      { name: "Pepper flakes", vi: "Ớt khô mảnh", image: "images/pepper-flakes.jpg" }
-    ];
+  (function () {
+    "use strict";
+    var data = window.BUYLIST || { items: [] };
+    var KEY = "buylist-ticks-v1", THEME = "buylist-theme";
+    var list = document.getElementById("list"), countEl = document.getElementById("count"), clearBtn = document.getElementById("clear");
+    function store(get, value) {
+      try { if (value === undefined) return localStorage.getItem(get); localStorage.setItem(get, value); } catch (e) { return null; }
+    }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+    function money(v) { return "$" + Number(v).toFixed(2); }
+    function nb(t) { return String(t).replace(/(\d) (g|kg|mL|L)\b/g, "$1\u00a0$2"); }
+    function link(url, text, cls) {
+      if (!url || !/^https:\/\//.test(url)) return el("span", cls, text);
+      var a = el("a", cls, text); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
+    }
+    var ticks = {};
+    try { var t = JSON.parse(store(KEY) || "{}"); if (t && typeof t === "object" && !Array.isArray(t)) ticks = t; } catch (e) {}
 
-    (function () {
-      const STORAGE_KEY = "buylist-ticks-v1";
-      const listEl = document.getElementById("buylist");
-      const countEl = document.getElementById("tick-count");
-      const clearBtn = document.getElementById("clear-btn");
+    var theme = store(THEME);
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    document.getElementById("theme").addEventListener("click", function () {
+      var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "light" : "dark"; store(THEME, dark ? "light" : "dark");
+    });
 
-      function loadTicks() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-        } catch (err) {
-          return {};
-        }
+    document.getElementById("seen").textContent = data.seen ? "Prices seen " + data.seen + " (Gi\u00e1 xem ng\u00e0y " + data.seenVi + "). Check the price in the store." : "";
+
+    var rows = [];
+    function summary() {
+      var n = rows.filter(function (r) { return r.input.checked; }).length;
+      countEl.textContent = n === rows.length && n > 0 ? "All " + n + " ticked" : n + " of " + rows.length + " ticked";
+      clearBtn.disabled = n === 0;
+    }
+
+    function cheapest(prices) {
+      var r = prices.filter(function (p) { return p.per > 0 && !p.skip && !p.none; });
+      if (!r.length) return null;
+      var m = Math.min.apply(null, r.map(function (p) { return p.per; }));
+      return { per: m, rows: r.filter(function (p) { return p.per === m; }) };
+    }
+
+    var videos = [];
+    var quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+
+    (data.items || []).forEach(function (item, i) {
+      var li = el("li", "item"), head = el("label", "head"), media = el("div", "media");
+      head.htmlFor = "item-" + i;
+      if (item.video) {
+        var v = el("video");
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.preload = "none";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-label", item.name);
+        if (item.image) v.poster = item.image;
+        v.src = item.video;
+        media.appendChild(v); videos.push(v);
+        media.addEventListener("click", function () { v.play().catch(function () {}); });
+      } else if (item.image) {
+        var img = el("img"); img.src = item.image; img.alt = item.name; img.loading = "lazy"; media.appendChild(img);
       }
+      if (media.firstChild) head.appendChild(media);
 
-      function saveTicks(ticks) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ticks));
-        } catch (err) {
-          // Storage can be blocked in private browsing; ticks still work while the page is open.
-        }
+      var title = el("div", "title"), names = el("div", "names");
+      names.appendChild(el("span", "en", item.name));
+      if (item.vi) { var vi = el("span", "vi", item.vi); vi.lang = "vi"; names.appendChild(vi); }
+      var input = el("input", "tick"); input.type = "checkbox"; input.id = "item-" + i; input.checked = !!ticks[item.name];
+      var box = el("span", "box"); box.setAttribute("aria-hidden", "true");
+      box.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.8 4.8L19 7"/></svg>';
+      title.appendChild(names); title.appendChild(input); title.appendChild(box);
+      head.appendChild(title);
+      li.appendChild(head);
+
+      var prices = item.prices || [];
+      var best = cheapest(prices);
+      if (best) {
+        var who = best.rows.map(function (p) { return p.store; }).join(" / ");
+        var one = best.rows[0];
+        var text = "\u2605 Cheapest (r\u1ebb nh\u1ea5t): " + who + " " + money(one.price) + (one.size ? " for " + nb(one.size) : "") + " = " + money(best.per) + "/100\u00a0" + one.unit;
+        li.appendChild(el("p", "best", text));
       }
+      if (item.tip) li.appendChild(el("p", "tip", item.tip));
 
-      function itemKey(item) {
-        return item.name;
-      }
-
-      function createCheckIcon() {
-        const ns = "http://www.w3.org/2000/svg";
-        const svg = document.createElementNS(ns, "svg");
-        svg.setAttribute("class", "check-icon");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("aria-hidden", "true");
-        const path = document.createElementNS(ns, "path");
-        path.setAttribute("d", "M5 12.5l4.8 4.8L19 7");
-        svg.appendChild(path);
-        return svg;
-      }
-
-      const ticks = loadTicks();
-      const rows = [];
-
-      function updateSummary() {
-        let checked = 0;
-        for (const row of rows) {
-          if (row.input.checked) checked += 1;
-        }
-        const total = rows.length;
-        if (total === 0) {
-          countEl.textContent = "0 items";
-        } else if (checked === total) {
-          countEl.textContent = "All " + total + " ticked";
-        } else {
-          countEl.textContent = checked + " of " + total + " ticked";
-        }
-        clearBtn.disabled = checked === 0;
-      }
-
-      ITEMS.forEach(function (item, index) {
-        const key = itemKey(item);
-        const li = document.createElement("li");
-        const label = document.createElement("label");
-        const inputId = "item-" + index;
-        label.className = "card";
-        label.setAttribute("for", inputId);
-
-        const img = document.createElement("img");
-        img.className = "thumb";
-        img.src = item.image;
-        img.alt = item.name;
-        img.width = 94;
-        img.height = 94;
-        img.decoding = "async";
-
-        const labels = document.createElement("span");
-        labels.className = "labels";
-
-        const en = document.createElement("span");
-        en.className = "name-en";
-        en.textContent = item.name;
-
-        const vi = document.createElement("span");
-        vi.className = "name-vi";
-        vi.lang = "vi";
-        vi.textContent = item.vi;
-
-        labels.appendChild(en);
-        labels.appendChild(vi);
-
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.className = "checkbox-input";
-        input.id = inputId;
-        input.checked = Boolean(ticks[key]);
-
-        const box = document.createElement("span");
-        box.className = "check-box";
-        box.setAttribute("aria-hidden", "true");
-        box.appendChild(createCheckIcon());
-
-        function syncRow() {
-          label.classList.toggle("is-checked", input.checked);
-        }
-
-        input.addEventListener("change", function () {
-          if (input.checked) {
-            ticks[key] = true;
+      if (prices.length) {
+        var det = el("details"); det.open = true;
+        det.appendChild(el("summary", "", "All prices (t\u1ea5t c\u1ea3 gi\u00e1)"));
+        var ul = el("ul", "rows");
+        prices.forEach(function (p) {
+          var row = el("li", (p.also ? "also " : "") + (best && best.rows.indexOf(p) >= 0 ? "star" : ""));
+          var left = el("div");
+          if (!p.also) { var s = el("div", "store"); s.appendChild(link(p.url, p.store, "")); left.appendChild(s); }
+          if (p.none) {
+            row.appendChild(left);
+            row.appendChild(el("div", "none", p.none));
           } else {
-            delete ticks[key];
+            var d = el("div", "prod");
+            var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "");
+            d.appendChild(p.also ? link(p.url, label, "") : document.createTextNode(label));
+            left.appendChild(d);
+            var right = el("div", "price");
+            if (p.was) right.appendChild(el("span", "was", money(p.was)));
+            right.appendChild(document.createTextNode(money(p.price)));
+            if (p.per) right.appendChild(el("span", "per", money(p.per) + "/100\u00a0" + p.unit));
+            row.appendChild(left); row.appendChild(right);
           }
-          syncRow();
-          saveTicks(ticks);
-          updateSummary();
+          ul.appendChild(row);
         });
+        det.appendChild(ul);
+        li.appendChild(det);
+      } else {
+        li.appendChild(el("p", "noprices", "No prices yet (ch\u01b0a c\u00f3 gi\u00e1)."));
+      }
 
-        syncRow();
-        label.appendChild(img);
-        label.appendChild(labels);
-        label.appendChild(input);
-        label.appendChild(box);
-        li.appendChild(label);
-        listEl.appendChild(li);
-        rows.push({ key: key, input: input, syncRow: syncRow });
+      function sync() { li.classList.toggle("on", input.checked); }
+      input.addEventListener("change", function () {
+        if (input.checked) ticks[item.name] = true; else delete ticks[item.name];
+        store(KEY, JSON.stringify(ticks)); sync(); summary();
       });
+      sync();
+      list.appendChild(li);
+      rows.push({ input: input, sync: sync, name: item.name });
+    });
 
-      clearBtn.addEventListener("click", function () {
-        for (const k of Object.keys(ticks)) {
-          delete ticks[k];
-        }
-        for (const row of rows) {
-          row.input.checked = false;
-          row.syncRow();
-        }
-        saveTicks(ticks);
-        updateSummary();
+    if (!quiet && "IntersectionObserver" in window) {
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+      }, { threshold: 0.4 });
+      videos.forEach(function (v) { seen.observe(v); });
+    }
+
+    clearBtn.addEventListener("click", function () {
+      ticks = {}; store(KEY, "{}");
+      rows.forEach(function (r) { r.input.checked = false; r.sync(); });
+      summary();
+    });
+    summary();
+
+    var f = document.getElementById("footer");
+    var p = el("p");
+    var credits = (data.items || []).filter(function (it) { return it.credit; });
+    if (credits.length) {
+      p.appendChild(document.createTextNode("Photos (cropped, same licence): "));
+      credits.forEach(function (it, i) {
+        if (i) p.appendChild(document.createTextNode("; "));
+        p.appendChild(document.createTextNode(it.name + " by "));
+        p.appendChild(link(it.credit.url, it.credit.author, ""));
+        p.appendChild(document.createTextNode(" ("));
+        p.appendChild(link(it.credit.licenseUrl, it.credit.license, ""));
+        p.appendChild(document.createTextNode(")"));
       });
-
-      updateSummary();
-    })();
+      p.appendChild(document.createTextNode(". "));
+    }
+    if (videos.length) p.appendChild(document.createTextNode("Videos made with Meta AI. "));
+    if (data.stores) p.appendChild(document.createTextNode("Prices from: " + data.stores + "."));
+    f.appendChild(p);
+  })();
   </script>
 </body>
 </html>
