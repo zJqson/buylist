@@ -3,8 +3,8 @@
         note, also (2nd product of a store), skip (not the cheapest), none (text, no price).
    Prices read on each store's own website, 25 Dec 2026, Vancouver stores. */
 window.BUYLIST = {
- "seen": "25 Dec 2026",
- "seenVi": "25/12/2026",
+ "seen": "26 Dec 2026",
+ "seenVi": "26/12/2026",
  "stores": "the stores’ own websites (Vancouver): Costco, Superstore, Walmart, T&T, Save-On-Foods, Amazon.ca, No Frills",
  "items": [
   {
@@ -577,6 +577,67 @@ window.BUYLIST = {
    ],
    "imageStore": "Superstore",
    "video": "videos/anim-pepper-flakes.mp4"
+  },
+  {
+   "name": "Cajun seasoning",
+   "vi": "Gia vị Cajun",
+   "image": "https://digital.loblaws.ca/PCX/20103212001_EA/en/1/20103212001_enfr_front_400.png",
+   "prices": [
+    {
+     "store": "Costco",
+     "none": "Not found online."
+    },
+    {
+     "store": "Superstore",
+     "product": "Hy's Cajun Seasoning",
+     "size": "125 g",
+     "price": 4.29,
+     "url": "https://www.realcanadiansuperstore.ca/cajun-seasoning/p/20103212001_EA",
+     "img": "https://digital.loblaws.ca/PCX/20103212001_EA/en/1/20103212001_enfr_front_400.png",
+     "seen": "26 Dec 2026",
+     "note": "picked automatically",
+     "per": 3.43,
+     "unit": "g"
+    },
+    {
+     "store": "Walmart",
+     "product": "Keg - Cajun Seasoning 140g",
+     "size": "140 g",
+     "price": 4.78,
+     "url": "https://www.walmart.ca/en/ip/Keg-Cajun-Seasoning-140g/6000196951593",
+     "img": "https://i5.walmartimages.ca/asr/b28d345a-20fe-492a-b463-dc2c598cbaaa.31c5308964b9e2d63b25dc4cdb4e6b84.jpeg",
+     "seen": "26 Dec 2026",
+     "note": "picked automatically",
+     "per": 0.03,
+     "unit": "g"
+    },
+    {
+     "store": "T&T",
+     "none": "Not found online."
+    },
+    {
+     "store": "Save-On-Foods",
+     "product": "Seasoning Cajun, Bulk",
+     "size": "100 g",
+     "price": 2.79,
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-937",
+     "img": "https://images.cdn.saveonfoods.com/cell/937.jpg",
+     "seen": "26 Dec 2026",
+     "note": "picked automatically",
+     "per": 2.79,
+     "unit": "g"
+    },
+    {
+     "store": "Amazon.ca",
+     "none": "Not found online."
+    },
+    {
+     "store": "No Frills",
+     "none": "Not found online."
+    }
+   ],
+   "tip": "Products picked automatically; tap a store to check.",
+   "imageStore": "Superstore"
   }
  ]
 };
