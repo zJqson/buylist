@@ -3,8 +3,8 @@
         note, also (2nd product of a store), skip (not the cheapest), none (text, no price).
    Prices read on each store's own website, 25 Dec 2026, Vancouver stores. */
 window.BUYLIST = {
- "seen": "26 Dec 2026",
- "seenVi": "26/12/2026",
+ "seen": "28 Dec 2026",
+ "seenVi": "28/12/2026",
  "stores": "the stores’ own websites (Vancouver): Costco, Superstore, Walmart, T&T, Save-On-Foods, Amazon.ca, No Frills",
  "items": [
   {
@@ -638,6 +638,285 @@ window.BUYLIST = {
    ],
    "tip": "Products picked automatically; tap a store to check.",
    "imageStore": "Superstore"
+  },
+  {
+   "name": "Frozen corn",
+   "vi": "Bắp đông lạnh (ngô)",
+   "image": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:c210407f-2afb-47db-b6d0-50d293f5470b/as/1215095-894__1.jpg?width=350",
+   "imageStore": "Costco",
+   "prices": [
+    {
+     "store": "Costco",
+     "product": "Kirkland Signature Organic Whole Kernel Corn",
+     "size": "2.5 kg",
+     "price": 11.49,
+     "per": 0.46,
+     "unit": "g",
+     "url": "https://www.costco.ca/p/-/kirkland-signature-organic-whole-kernel-corn-25-kg/100658435",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:c210407f-2afb-47db-b6d0-50d293f5470b/as/1215095-894__1.jpg?width=350",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Costco",
+     "also": true,
+     "product": "Kirkland Signature Organic Bicolour Corn",
+     "size": "2.5 kg",
+     "price": 13.49,
+     "per": 0.54,
+     "unit": "g",
+     "url": "https://www.costco.ca/p/-/kirkland-signature-organic-bicolour-corn-25-kg/100656857",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:e5ab86e3-c319-4783-9998-173440b27592/as/1346835-894__1.jpg?width=350",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Superstore",
+     "product": "No Name Whole Kernel Corn Club Size",
+     "size": "2 kg",
+     "price": 6.99,
+     "per": 0.35,
+     "unit": "g",
+     "url": "https://www.realcanadiansuperstore.ca/whole-kernel-corn-club-size/p/20174632_EA",
+     "img": "https://digital.loblaws.ca/PCX/20174632_EA/en/1/20174632_en_front_v1_400.png",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Superstore",
+     "product": "Green Giant Whole Kernel Corn Niblets",
+     "size": "750 g",
+     "price": 3.0,
+     "per": 0.57,
+     "unit": "g",
+     "url": "https://www.realcanadiansuperstore.ca/whole-kernel-corn-niblets/p/21022299_EA",
+     "img": "https://digital.loblaws.ca/PCX/21022299_EA/en/1/19056942321_enfr_front_centre_marketing_1_GS1_Ecommerce_400.png",
+     "seen": "28 Dec 2026",
+     "also": true
+    },
+    {
+     "store": "Walmart",
+     "product": "Great Value Frozen Whole Kernel Corn, Canada A, Value Size",
+     "size": "2 kg",
+     "price": 6.97,
+     "per": 0.35,
+     "unit": "g",
+     "url": "https://www.walmart.ca/en/ip/Great-Value-Frozen-Whole-Kernel-Corn-Canada-A-Value-Size-2-kg/10274978",
+     "img": "https://i5.walmartimages.ca/asr/724f244d-45cf-4994-87ca-fd33adedacf8.a7d8cf3fec8ca2a4781fa50c3f9ade4e.jpeg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Walmart",
+     "also": true,
+     "product": "Great Value Whole Kernel Corn Peaches & Cream",
+     "size": "750 g",
+     "price": 2.97,
+     "per": 0.4,
+     "unit": "g",
+     "url": "https://www.walmart.ca/en/ip/Great-Value-Whole-Kernel-Corn-Peaches-Cream-750-g/10275169",
+     "img": "https://i5.walmartimages.ca/asr/5dca6c44-b45e-4736-ac0e-ca20d2dae6ea.d2af19c1069b8cb7850d82ae93979222.jpeg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "T&T",
+     "none": "No frozen corn online."
+    },
+    {
+     "store": "Save-On-Foods",
+     "product": "Western Family Whole Kernel Corn",
+     "size": "2 kg",
+     "price": 8.99,
+     "per": 0.45,
+     "unit": "g",
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-00062639188955",
+     "img": "https://images.cdn.saveonfoods.com/cell/00062639188955.jpg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Save-On-Foods",
+     "product": "Western Family Peaches & Cream Corn",
+     "size": "750 g",
+     "price": 4.49,
+     "per": 0.6,
+     "unit": "g",
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-00062639331733",
+     "img": "https://images.cdn.saveonfoods.com/cell/00062639331733.jpg",
+     "seen": "28 Dec 2026",
+     "also": true
+    },
+    {
+     "store": "Amazon.ca",
+     "none": "No frozen corn online (only canned or freeze-dried)."
+    },
+    {
+     "store": "No Frills",
+     "product": "No Name Whole Kernel Corn Club Size",
+     "size": "2 kg",
+     "price": 6.79,
+     "per": 0.34,
+     "unit": "g",
+     "url": "https://www.nofrills.ca/whole-kernel-corn-club-size/p/20174632_EA",
+     "img": "https://digital.loblaws.ca/PCX/20174632_EA/en/1/20174632_en_front_v1_400.png",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "No Frills",
+     "product": "No Name Whole Kernel Corn",
+     "size": "750 g",
+     "price": 3.0,
+     "per": 0.4,
+     "unit": "g",
+     "url": "https://www.nofrills.ca/whole-kernel-corn/p/20306375_EA",
+     "img": "https://digital.loblaws.ca/PCX/20306375_EA/en/1/6038386697_enfr_front_centre_marketing_A_1_GS1_Ecommerce_400.png",
+     "seen": "28 Dec 2026",
+     "also": true
+    }
+   ]
+  },
+  {
+   "name": "Canned beans",
+   "vi": "Đậu đóng hộp",
+   "image": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:89b6050b-242b-4d9c-ab30-cb2624c38abf/as/fws7gnfwtx8kpv3pjnhn3kqj__1616642-894-frca__1.jpg?width=350",
+   "imageStore": "Costco",
+   "prices": [
+    {
+     "store": "Costco",
+     "product": "Clic Red Kidney Beans, 12 x 540 mL",
+     "size": "6.48 L",
+     "price": 25.99,
+     "per": 0.4,
+     "unit": "mL",
+     "url": "https://www.costco.ca/p/-/clic-red-kidney-beans-12-x-540-ml/100835456",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:89b6050b-242b-4d9c-ab30-cb2624c38abf/as/fws7gnfwtx8kpv3pjnhn3kqj__1616642-894-frca__1.jpg?width=350",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Costco",
+     "also": true,
+     "product": "Clic Black Turtle Beans, 12 x 540 mL",
+     "size": "6.48 L",
+     "price": 25.99,
+     "per": 0.4,
+     "unit": "mL",
+     "url": "https://www.costco.ca/p/-/clic-black-turtle-beans-12-x-540-ml/100835501",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:8e54fe91-1cc9-4544-9c65-079e399f5eb1/as/1616643-894-frca__1.jpg?width=350",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Superstore",
+     "product": "No Name Dark Red Kidney Beans",
+     "size": "540 mL",
+     "price": 1.5,
+     "per": 0.28,
+     "unit": "mL",
+     "url": "https://www.realcanadiansuperstore.ca/dark-red-kidney-beans/p/20554593_EA",
+     "img": "https://digital.loblaws.ca/PCX/20554593_EA/en/1/20554593_en_front_400.png",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Superstore",
+     "product": "No Name Black Beans",
+     "size": "540 mL",
+     "price": 1.5,
+     "per": 0.28,
+     "unit": "mL",
+     "url": "https://www.realcanadiansuperstore.ca/black-beans/p/20325921005_EA",
+     "img": "https://digital.loblaws.ca/PCX/20325921005_EA/en/1/20325921005_en_front_400.png",
+     "seen": "28 Dec 2026",
+     "also": true
+    },
+    {
+     "store": "Walmart",
+     "product": "Great Value No Salt Added Dark Red Kidney Beans",
+     "price": 1.48,
+     "per": 0.27,
+     "unit": "mL",
+     "url": "https://www.walmart.ca/en/ip/Great-Value-No-Salt-Added-Dark-Red-Kidney-Beans/10275118",
+     "img": "https://i5.walmartimages.ca/asr/e059cd79-c549-4590-a3dc-fe0fe02021ad.059962612642a5626cb9168cee1fb627.jpeg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Walmart",
+     "also": true,
+     "product": "Great Value Black Turtle Beans",
+     "price": 1.48,
+     "per": 0.27,
+     "unit": "mL",
+     "url": "https://www.walmart.ca/en/ip/Great-Value-Black-Turtle-Beans/10275057",
+     "img": "https://i5.walmartimages.ca/asr/0fcea9cd-db0f-4c7f-842a-b175e5caa541.5f980280c25ae9834ba34a453e1a80bc.jpeg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "T&T",
+     "none": "No canned beans online."
+    },
+    {
+     "store": "Save-On-Foods",
+     "product": "Unico Black Beans",
+     "size": "540 mL",
+     "price": 2.99,
+     "per": 0.55,
+     "unit": "mL",
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-00067800002528",
+     "img": "https://images.cdn.saveonfoods.com/cell/00067800002528.jpg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Save-On-Foods",
+     "product": "Unico Romano Beans",
+     "size": "540 mL",
+     "price": 2.99,
+     "per": 0.55,
+     "unit": "mL",
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-00067800002481",
+     "img": "https://images.cdn.saveonfoods.com/cell/00067800002481.jpg",
+     "seen": "28 Dec 2026",
+     "also": true
+    },
+    {
+     "store": "Amazon.ca",
+     "product": "Earth's Choice Organic Black Beans, No Salt Added, 12 x 398 mL",
+     "size": "4.78 L",
+     "price": 30.39,
+     "per": 0.64,
+     "unit": "mL",
+     "url": "https://www.amazon.ca/dp/B07S7MS43Q",
+     "img": "https://m.media-amazon.com/images/I/61CkfGDXHSL._AC_SL600_.jpg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "Amazon.ca",
+     "also": true,
+     "product": "Earth's Choice Organic Great Northern Beans, 12 x 398 mL",
+     "size": "4.78 L",
+     "price": 35.19,
+     "per": 0.74,
+     "unit": "mL",
+     "url": "https://www.amazon.ca/dp/B07HPY87KT",
+     "img": "https://m.media-amazon.com/images/I/710uu647u-L._AC_SL600_.jpg",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "No Frills",
+     "product": "No Name Dark Red Kidney Beans",
+     "size": "540 mL",
+     "price": 1.5,
+     "per": 0.28,
+     "unit": "mL",
+     "url": "https://www.nofrills.ca/dark-red-kidney-beans/p/20554593_EA",
+     "img": "https://digital.loblaws.ca/PCX/20554593_EA/en/1/20554593_en_front_400.png",
+     "seen": "28 Dec 2026"
+    },
+    {
+     "store": "No Frills",
+     "product": "No Name Black Beans",
+     "size": "540 mL",
+     "price": 1.5,
+     "per": 0.28,
+     "unit": "mL",
+     "url": "https://www.nofrills.ca/black-beans/p/20325921005_EA",
+     "img": "https://digital.loblaws.ca/PCX/20325921005_EA/en/1/20325921005_en_front_400.png",
+     "seen": "28 Dec 2026",
+     "also": true
+    }
+   ]
   }
  ]
 };

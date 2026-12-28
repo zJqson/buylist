@@ -281,7 +281,10 @@
     $("seen").textContent = data.seen ? "Prices seen " + data.seen + " (Gi\u00e1 xem ng\u00e0y " + data.seenVi + "). Check the price in the store." : "";
 
     // ---------------------------------------------------------------- what is on the list
-    function book(name) { return (data.items || []).filter(function (b) { return b.name === name; })[0] || null; }
+    function book(name) {
+      var want = String(name || "").toLowerCase();
+      return (data.items || []).filter(function (b) { return b.name.toLowerCase() === want; })[0] || null;
+    }
     function listItems() {
       if (remote && Array.isArray(remote.items)) return remote.items;
       return (data.items || []).map(function (d) { return { name: d.name, vi: d.vi || "", book: d.name, image: d.image || "", imageStore: d.imageStore || "" }; });
@@ -709,25 +712,146 @@
       });
       return catalogLoading;
     }
+    function bookProducts() {
+      var out = [];
+      (data.items || []).forEach(function (it) {
+        (it.prices || []).forEach(function (r) {
+          if (r.none || !https(r.img) || !r.price) return;
+          out.push({
+            q: it.name,
+            extra: [it.vi || "", r.store || ""].join(" ").trim(),
+            store: r.store || "",
+            name: (r.product || it.name) + (r.size ? " (" + nb(r.size) + ")" : ""),
+            rawName: r.product || it.name,
+            size: r.size || "",
+            price: r.price,
+            was: r.was || null,
+            per: r.per || null,
+            unit: r.unit || "",
+            image: bigger(r.img),
+            thumb: r.img,
+            url: r.url || "",
+            note: r.note || ""
+          });
+        });
+      });
+      return out;
+    }
+    function allProducts() {
+      return catalog().catch(function () { return []; }).then(function (products) {
+        var out = [], seen = {};
+        function push(p) {
+          var key = (p.url || ((p.store || "Save-On-Foods") + "|" + (p.rawName || p.name))).toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true;
+          out.push(p);
+        }
+        bookProducts().forEach(push);
+        (products || []).forEach(function (p) {
+          push(Object.assign({ store: p.store || "Save-On-Foods" }, p));
+        });
+        return out;
+      });
+    }
+    function fold(s) {
+      var t = String(s || "").toLowerCase();
+      if (t.normalize) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return t.replace(/\u0111/g, "d").replace(/t\s*&\s*t/g, "tnt");
+    }
+    function tokens(s) {
+      return fold(s).replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    }
+    function stemWord(w) {
+      if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+      if (w.length > 4 && /oes$/.test(w)) return w.slice(0, -2);
+      if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+      return w;
+    }
+    function editDist(a, b, max) {
+      var m = a.length, n = b.length;
+      if (Math.abs(m - n) > max) return max + 1;
+      var prev = [], cur = [], pp = [], i, j, d, trans, best;
+      for (j = 0; j <= n; j++) prev[j] = j;
+      for (i = 1; i <= m; i++) {
+        cur[0] = i; best = cur[0];
+        for (j = 1; j <= n; j++) {
+          d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            trans = pp[j - 2] + 1;
+            if (trans < d) d = trans;
+          }
+          cur[j] = d;
+          if (d < best) best = d;
+        }
+        if (best > max) return max + 1;
+        pp = prev; prev = cur; cur = [];
+      }
+      return prev[n];
+    }
+    function wordScore(w, ws, hayStr, hayWords, hayStems, allowFuzzy) {
+      if (hayWords.indexOf(w) >= 0) return 14;
+      if (w.length >= 3 && hayStr.indexOf(w) >= 0) return 12;
+      if (ws !== w && hayStems.indexOf(ws) >= 0) return 10;
+      if (ws.length >= 3 && hayStr.indexOf(ws) >= 0) return 9;
+      if (!allowFuzzy) return 0;
+      var max = w.length >= 7 ? 2 : (w.length >= 4 ? 1 : 0);
+      if (!max) return 0;
+      var best = 0;
+      for (var i = 0; i < hayWords.length; i++) {
+        var hw = hayWords[i];
+        if (hw.length < 3) continue;
+        if (w[0] !== hw[0] && !(w.length >= 2 && hw.length >= 2 && w[0] === hw[1] && w[1] === hw[0])) continue;
+        var d = editDist(w, hw, max);
+        if (d <= max) {
+          var pts = d === 1 ? 6 : 4;
+          if (pts > best) best = pts;
+        }
+      }
+      return best;
+    }
     function searchCatalog(products, query) {
-      var words = query.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!words.length) return [];
-      return products.map(function (p) {
-        var hay = (p.q + " " + p.name).toLowerCase();
-        var score = words.filter(function (w) { return hay.indexOf(w) >= 0; }).length * 10 + (p.q.toLowerCase() === query.toLowerCase() ? 5 : 0);
-        return { p: p, score: score };
-      }).filter(function (x) { return x.score >= words.length * 10; }).sort(function (a, b) { return b.score - a.score; })
-        .slice(0, 9).map(function (x) { return x.p; });
+      var words = tokens(query);
+      if (!words.length) return { items: [], fuzzy: false };
+      var normQ = words.join(" "), stems = words.map(stemWord);
+      var meta = products.map(function (p, idx) {
+        var hay = [p.q || "", p.extra || "", p.store || "", p.name || ""].join(" ");
+        var hw = tokens(hay);
+        var qNorm = tokens(p.q || "").join(" ");
+        return { p: p, idx: idx, qNorm: qNorm, hayStr: hw.join(" "), hayWords: hw, hayStems: hw.map(stemWord) };
+      });
+      function run(allowFuzzy) {
+        var hits = [];
+        meta.forEach(function (m) {
+          var total = 0;
+          for (var i = 0; i < words.length; i++) {
+            var s = wordScore(words[i], stems[i], m.hayStr, m.hayWords, m.hayStems, allowFuzzy);
+            if (!s) return;
+            total += s;
+          }
+          if (m.qNorm === normQ) total += 6;
+          else if (m.qNorm.indexOf(normQ) >= 0) total += 3;
+          hits.push({ p: m.p, score: total, idx: m.idx });
+        });
+        hits.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+        return hits.slice(0, 12).map(function (x) { return x.p; });
+      }
+      var exact = run(false);
+      if (exact.length) return { items: exact, fuzzy: false };
+      return { items: run(true), fuzzy: true };
     }
     function picker(container, query, chosen) {
       container.textContent = "";
-      return catalog().then(function (products) {
-        var found = searchCatalog(products, query);
+      return allProducts().then(function (products) {
+        var res = searchCatalog(products, query), found = res.items;
         if (!found.length) { say("No store picture for \u201c" + query + "\u201d. Paste a picture address, or add it without one."); return; }
-        say("Tap a picture (from Save-On-Foods).");
+        var stores = [];
+        found.forEach(function (p) { var s = p.store || "Save-On-Foods"; if (stores.indexOf(s) < 0) stores.push(s); });
+        if (res.fuzzy) say("Closest matches for \u201c" + query + "\u201d. Tap a picture (" + stores.join(", ") + ").");
+        else say("Tap a picture (" + (stores.length === 1 ? "from " + stores[0] : stores.join(", ")) + ").");
         found.forEach(function (p, k) {
           var b = el("button"); b.type = "button";
-          b.appendChild(picture(p.thumb, "", p.name)); b.appendChild(el("span", "", p.name + (p.price ? " " + money(p.price) : "")));
+          var label = (p.store ? p.store + ": " : "") + p.name + (p.price ? " " + money(p.price) : "");
+          b.appendChild(picture(p.thumb, "", label)); b.appendChild(el("span", "", label));
           b.addEventListener("click", function () {
             Array.prototype.forEach.call(container.children, function (c) { c.classList.remove("sel"); });
             b.classList.add("sel"); chosen(p);
@@ -738,10 +862,15 @@
       }).catch(function (e) { say(e.message); });
     }
     function rowFrom(p) {
-      var row = { store: "Save-On-Foods", product: p.name.replace(" - ", " "), price: p.price, img: p.thumb, url: p.url };
-      var m = String(p.unit || "").replace(/\s/g, "").toLowerCase().match(/^\$([0-9.]+)\/100(g|ml)$/);
-      if (m) { row.per = Number(m[1]); row.unit = m[2] === "ml" ? "mL" : "g"; }
+      var row = { store: p.store || "Save-On-Foods", product: (p.rawName || p.name).replace(" - ", " "), price: p.price, img: p.thumb, url: p.url };
+      if (p.size) row.size = p.size;
+      if (p.per && p.unit) { row.per = p.per; row.unit = p.unit; }
+      else {
+        var m = String(p.unit || "").replace(/\s/g, "").toLowerCase().match(/^\$([0-9.]+)\/100(g|ml)$/);
+        if (m) { row.per = Number(m[1]); row.unit = m[2] === "ml" ? "mL" : "g"; }
+      }
       if (p.was && p.price && p.was > p.price) row.was = p.was;
+      if (p.note) row.note = p.note;
       return row;
     }
     function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -777,7 +906,7 @@
         var b = book(name);
         var item = { name: name, vi: String(vi || "").trim(), book: b ? b.name : "", image: "", imageStore: "", added: new Date().toLocaleDateString("en-CA") };
         if (https(url)) item.image = url;
-        else if (product) { item.image = product.image; item.imageStore = "Save-On-Foods"; if (!b) item.row = rowFrom(product); }
+        else if (product) { item.image = product.image; item.imageStore = product.store || "Save-On-Foods"; if (!b) item.row = rowFrom(product); }
         s.items.push(item);
         return save(s, name + " added.");
       },
@@ -817,7 +946,7 @@
         var s = state(), i = indexOfName(s.items, name);
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
         if (https(url)) { s.items[i].image = url; s.items[i].imageStore = ""; }
-        else if (product) { s.items[i].image = product.image; s.items[i].imageStore = "Save-On-Foods"; }
+        else if (product) { s.items[i].image = product.image; s.items[i].imageStore = product.store || "Save-On-Foods"; }
         return save(s, "New picture saved.");
       },
       pick: function (name, storeName, which) {          // "Jason's pick": one product per item, everyone sees it
