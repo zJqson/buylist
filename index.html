@@ -241,13 +241,35 @@
     var data = window.BUYLIST || { items: [] };
     var cfg = window.BUYLIST_CONFIG || {};
     var KEY = "buylist-ticks-v1", THEME = "buylist-theme";
+    var CACHE = "buylist-remote-v1:" + ((cfg.firebase && cfg.firebase.projectId) || "default");
     var $ = function (id) { return document.getElementById(id); };
     var list = $("list"), countEl = $("count"), clearBtn = $("clear");
-    var remote = null, editing = false, fb = null, rows = [], openName = null, current = null;
+    var editing = false, fb = null, rows = [], openName = null, current = null;
 
     function store(key, value) {
       try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
     }
+    function saveCache(doc) {
+      if (!cfg.firebase) return;
+      try {
+        if (!doc || !Array.isArray(doc.items)) { localStorage.removeItem(CACHE); return; }
+        localStorage.setItem(CACHE, JSON.stringify({
+          items: doc.items,
+          removed: Array.isArray(doc.removed) ? doc.removed : [],
+          archived: Array.isArray(doc.archived) ? doc.archived : [],
+          log: Array.isArray(doc.log) ? doc.log : []
+        }));
+      } catch (e) {}
+    }
+    function loadCache() {
+      if (!cfg.firebase) return null;
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE) || "null");
+        return c && Array.isArray(c.items) ? c : null;
+      } catch (e) { return null; }
+    }
+    var remote = loadCache();
+    var remoteReady = !!remote || !cfg.firebase;
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
     function money(v) { return "$" + Number(v).toFixed(2); }
     function nb(t) { return String(t).replace(/(\d) (g|kg|mL|L)\b/g, "$1\u00a0$2"); }
@@ -285,9 +307,24 @@
       var want = String(name || "").toLowerCase();
       return (data.items || []).filter(function (b) { return b.name.toLowerCase() === want; })[0] || null;
     }
+    function bookEntry(d) {
+      return { name: d.name, vi: d.vi || "", book: d.name, image: d.image || "", imageStore: d.imageStore || "" };
+    }
+    function knownBook(doc, name) {
+      var want = String(name || "").toLowerCase();
+      function hit(arr) {
+        return Array.isArray(arr) && arr.some(function (x) {
+          return x && ((x.book && x.book.toLowerCase() === want) || (x.name && x.name.toLowerCase() === want));
+        });
+      }
+      return hit(doc.items) || hit(doc.removed) || hit(doc.archived);
+    }
     function listItems() {
-      if (remote && Array.isArray(remote.items)) return remote.items;
-      return (data.items || []).map(function (d) { return { name: d.name, vi: d.vi || "", book: d.name, image: d.image || "", imageStore: d.imageStore || "" }; });
+      if (remote && Array.isArray(remote.items)) {
+        var extra = (data.items || []).filter(function (d) { return !knownBook(remote, d.name); }).map(bookEntry);
+        return extra.length ? remote.items.concat(extra) : remote.items;
+      }
+      return (data.items || []).map(bookEntry);
     }
     function view(it) {
       var b = book(it.book || it.name);
@@ -441,6 +478,7 @@
       return out.concat(none.map(function (p) { return { row: p }; }));
     }
     function summary() {
+      if (!remoteReady) { countEl.textContent = "Loading list..."; clearBtn.disabled = true; return; }
       var n = rows.filter(function (r) { return ticks[r.name]; }).length;
       countEl.textContent = n === rows.length && n > 0 ? "All " + n + " ticked" : n + " of " + rows.length + " ticked";
       clearBtn.disabled = n === 0;
@@ -673,13 +711,13 @@
       var keep = current ? { body: sheetBody.scrollTop, list: !fresh && current.list ? current.list.scrollTop : undefined } : null;
       rows = [];
       list.textContent = "";
-      listItems().forEach(function (item) { list.appendChild(tile(item)); });
+      if (remoteReady) listItems().forEach(function (item) { list.appendChild(tile(item)); });
       summary();
       $("credit").textContent = "Pictures: each store's own website. " + (Object.keys(VIDEOS).length ? "Videos made with Meta AI from those pictures. " : "") +
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
       renderHidden();
-      if (openName !== null && !showDetail(keep) && (remote || !cfg.firebase)) closeItem();
+      if (remoteReady && openName !== null && !showDetail(keep) && (remote || !cfg.firebase)) closeItem();
     }
 
     function clearTicks() {
@@ -880,7 +918,7 @@
       say("Saving...");
       var history = ((remote && remote.log) || []).slice(-49).concat([{ at: new Date().toISOString(), what: done || "saved" }]);
       return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), archived: next.archived, log: history, updated: fb.fs.serverTimestamp() })
-        .then(function () { next.log = history; remote = next; render(); say(done || "Saved. Everyone sees it now."); })
+        .then(function () { next.log = history; remote = next; remoteReady = true; saveCache(next); render(); say(done || "Saved. Everyone sees it now."); })
         .catch(function (e) { say(e.code === "permission-denied" ? "This Google account may not change the list." : "Not saved: " + e.message); throw e; });
     }
     function indexOfName(items, name) { for (var i = 0; i < items.length; i++) if (items[i].name.toLowerCase() === String(name).toLowerCase()) return i; return -1; }
@@ -1066,8 +1104,8 @@
         var app = m[0].initializeApp(cfg.firebase), auth = m[1], fs = m[2];
         var db = fs.getFirestore(app);
         fb = { A: auth, auth: auth.getAuth(app), fs: fs, db: db, ref: fs.doc(db, "buylist", "list") };
-        fs.onSnapshot(fb.ref, function (snap) { remote = snap.exists() ? snap.data() : null; render(); },
-          function (e) { console.warn("list not live:", e.code || e.message); });
+        fs.onSnapshot(fb.ref, function (snap) { remote = snap.exists() ? snap.data() : null; remoteReady = true; saveCache(remote); render(); },
+          function (e) { console.warn("list not live:", e.code || e.message); if (!remoteReady) { remoteReady = true; render(); } });
         auth.onAuthStateChanged(fb.auth, function (user) {
           if (!user) { editing = false; render(); return; }
           fs.getDoc(fs.doc(db, "private", "owner")).then(function () {
@@ -1094,7 +1132,10 @@
 
     try { openName = (history.state && history.state.buylist) || decodeURIComponent(location.hash.slice(1)) || null; } catch (e) { openName = null; }
     render();
-    if (cfg.firebase) loadFirebase().catch(function (e) { console.warn("Firebase not loaded:", e.message); });
+    if (cfg.firebase) {
+      var waitFallback = setTimeout(function () { if (!remoteReady) { remoteReady = true; render(); } }, 4000);
+      loadFirebase().catch(function (e) { console.warn("Firebase not loaded:", e.message); clearTimeout(waitFallback); if (!remoteReady) { remoteReady = true; render(); } });
+    }
   })();
   </script>
 </body>
