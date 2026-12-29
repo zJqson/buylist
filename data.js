@@ -3,8 +3,8 @@
         note, also (2nd product of a store), skip (not the cheapest), none (text, no price).
    Prices read on each store's own website, 25 Dec 2026, Vancouver stores. */
 window.BUYLIST = {
- "seen": "29 Dec 2026",
- "seenVi": "29/12/2026",
+ "seen": "28 Dec 2026",
+ "seenVi": "28/12/2026",
  "stores": "the stores’ own websites (Vancouver): Costco, Superstore, Walmart, T&T, Save-On-Foods, Amazon.ca, No Frills",
  "items": [
   {
@@ -491,200 +491,92 @@ window.BUYLIST = {
    "video": "videos/anim-ground-beef.mp4"
   },
   {
-   "name": "Bird's eye chili flakes",
-   "vi": "Ớt hiểm khô mảnh",
-   "image": "https://m.media-amazon.com/images/I/71w+JiBT7oL._AC_SL600_.jpg",
-   "imageStore": "Amazon.ca",
-   "tip": "Major grocery stores have no plain bird's eye or habanero+ dried flakes online (only cayenne/generic, whole dried Chinese chaotianjiao at T&T, or fresh whole peppers). Amazon.ca carries bird's eye, habanero, Scotch bonnet, ghost, and Reaper options.",
+   "name": "Pepper flakes",
+   "vi": "Ớt khô mảnh",
+   "image": "https://digital.loblaws.ca/PCX/20617710_EA/en/1/20617710_en_front_400.png",
    "prices": [
     {
      "store": "Costco",
-     "none": "No bird's eye or habanero+ chili flakes online (only cayenne pepper, 1.4 kg $13.99)."
+     "product": "Moulin Rouge Crushed Cayenne Pepper",
+     "size": "1.4 kg",
+     "price": 13.99,
+     "per": 1.0,
+     "unit": "g",
+     "note": "very big bag",
+     "url": "https://www.costco.ca/p/-/moulin-rouge-crushed-cayenne-pepper-14-kg/100561533",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:be9bcaa8-05b8-4941-905b-d6338d9259be/as/1248185-894__1.jpg?width=350",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "Superstore",
-     "none": "No plain bird's eye or habanero+ chili flakes online (only cayenne/generic crushed chilies, Maldon bird's eye sea salt $9.00, or fresh whole Thai peppers)."
+     "product": "Suraj Crushed Chillies",
+     "size": "200 g",
+     "price": 3.0,
+     "per": 1.5,
+     "unit": "g",
+     "url": "https://www.realcanadiansuperstore.ca/en/crushed-chillies/p/20617710_EA",
+     "img": "https://digital.loblaws.ca/PCX/20617710_EA/en/1/20617710_en_front_400.png",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "Walmart",
-     "product": "Fiery Farms Red African Bird's Eye (Piri Piri) Pepper Flakes",
-     "size": "1 kg",
-     "price": 200.19,
-     "per": 20.02,
+     "product": "Great Value Crushed Chilies",
+     "size": "165 g",
+     "price": 3.97,
+     "per": 2.41,
      "unit": "g",
-     "skip": true,
-     "note": "another seller (Chicken Pieces); 1 kg bulk (same seller also lists smoked habanero flakes $249.69)",
-     "url": "https://www.walmart.ca/en/ip/Fiery-Farms-Red-African-Bird-s-Eye-Piri-Piri-Pepper-Flakes-Searing-Tropical-Heat-Bright-Citrus-Undertones-1KG-2-2-lbs-Professional-Bulk-Pack/4RFC7KZIUF10",
-     "img": "https://i5.walmartimages.ca/asr/0dd259ed-6d7c-4f7f-a738-85216d896d16.4a5b9509e8172b22ecd2d3315a605ad2.jpeg",
-     "seen": "29 Dec 2026"
+     "url": "https://www.walmart.ca/en/ip/Great-Value-Crushed-Chilies/10303535",
+     "img": "https://i5.walmartimages.ca/asr/66f57bff-0550-447f-8af2-c987b850a053.5c3afe0de4284ad43dc1f19d41fa31fc.jpeg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "T&T",
-     "product": "Natural World Dried Chilli Pepper (特辣朝天椒)",
-     "size": "454 g",
-     "price": 7.29,
-     "per": 1.61,
+     "product": "Natural World Crushed Chili Pepper",
+     "size": "55 g",
+     "price": 1.15,
+     "per": 2.09,
      "unit": "g",
-     "skip": true,
-     "note": "whole dried facing-heaven chili (not flakes, not true bird's eye); crush at home",
-     "url": "https://www.tntsupermarket.com/eng/73497001-natural-world-whole-chili.html",
-     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/3/7349700101673016951_1.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "T&T",
-     "also": true,
-     "skip": true,
-     "product": "Kingo Dried Red Chilli (朝天椒)",
-     "size": "454 g",
-     "price": 8.59,
-     "per": 1.89,
-     "unit": "g",
-     "note": "whole dried facing-heaven chili (not flakes, not true bird's eye); crush at home",
-     "url": "https://www.tntsupermarket.com/eng/74879601-kingo-dried-red-chilli.html",
-     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/7/4/7487960101601382361_1.jpg",
-     "seen": "29 Dec 2026"
+     "url": "https://www.tntsupermarket.com/eng/73064801-natural-world-crushed-chili.html",
+     "img": "https://www.tntsupermarket.com/media/catalog/product/cache/bcdaf6b1995582a96f9153e74ec2458b/1/_/1_38_48.jpg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "Save-On-Foods",
-     "none": "No dried bird's eye or habanero+ flakes online (fresh whole habanero 35 g $0.69; Gold Coin Red Thai Chilis 100 g $6.99 whole)."
-    },
-    {
-     "store": "Amazon.ca",
-     "product": "Dona Maria Gourmet Peri Peri Ground (African Bird's Eye Chili)",
-     "size": "85 g",
-     "price": 14.99,
-     "per": 17.64,
-     "unit": "g",
-     "note": "ground African bird's eye (piri piri)",
-     "url": "https://www.amazon.ca/dp/B010N0G6A4",
-     "img": "https://m.media-amazon.com/images/I/71w+JiBT7oL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "Rabbit Hole Pepper Co. Piri Piri Pepper Flakes",
-     "size": "20 g",
-     "price": 19.99,
-     "per": 99.95,
-     "unit": "g",
-     "note": "true flakes, small 20 g jar",
-     "url": "https://www.amazon.ca/dp/B0F74PPPZ7",
-     "img": "https://m.media-amazon.com/images/I/61SGbRNlMjL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "Fresh Harvest Dried Thai Chili Ground, Hot",
-     "size": "50 g",
-     "price": 17.99,
-     "per": 35.98,
-     "unit": "g",
-     "note": "100% Thai chili, 50k-100k Scoville",
-     "url": "https://www.amazon.ca/dp/B0FFG7WRRT",
-     "img": "https://m.media-amazon.com/images/I/61puRYDXdOL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "MCHAIMKO Organic Sun-Dried Habanero Powder",
-     "size": "150 g",
-     "price": 15.99,
-     "per": 10.66,
-     "unit": "g",
-     "note": "habanero powder (100k-350k SHU; hotter & cheaper/100 g than bird's eye)",
-     "url": "https://www.amazon.ca/dp/B0F832DQN3",
-     "img": "https://m.media-amazon.com/images/I/810q+eOje6L._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "MCHAIMKO Organic Sun-Dried Scotch Bonnet Pepper Powder",
-     "size": "150 g",
-     "price": 16.99,
-     "per": 11.33,
-     "unit": "g",
-     "note": "Scotch bonnet powder (100k-350k SHU; label oz typo says 10.7 oz for 150 g)",
-     "url": "https://www.amazon.ca/dp/B0FV95ZTMZ",
-     "img": "https://m.media-amazon.com/images/I/71HUaF0Y73L._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "Rabbit Hole Pepper Co. Red Habanero Flakes",
-     "size": "20 g",
-     "price": 19.99,
-     "per": 99.95,
-     "unit": "g",
-     "note": "true habanero flakes (100k-350k SHU), small 20 g jar",
-     "url": "https://www.amazon.ca/dp/B0F74T6D55",
-     "img": "https://m.media-amazon.com/images/I/61LEUfYDr5L._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "24K Ghost Pepper Powder (Bhut Jolokia)",
-     "size": "70 g",
-     "price": 25.81,
-     "per": 36.87,
-     "unit": "g",
-     "note": "ghost pepper powder (800k-1M+ SHU), very hot",
-     "url": "https://www.amazon.ca/dp/B08FDG3Y3L",
-     "img": "https://m.media-amazon.com/images/I/51ux4bsj8PL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "product": "Rabbit Hole Pepper Co. Red Carolina Reaper Flakes",
-     "size": "20 g",
-     "price": 22.99,
-     "per": 114.95,
-     "unit": "g",
-     "note": "true Reaper flakes (1.5M+ SHU), extreme heat, small 20 g jar",
-     "url": "https://www.amazon.ca/dp/B0F7512XCB",
-     "img": "https://m.media-amazon.com/images/I/61VjcabcvuL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "skip": true,
-     "product": "Jalpur Birds Eye Chilli Whole",
-     "size": "100 g",
-     "price": 12.69,
-     "per": 12.69,
-     "unit": "g",
-     "note": "whole dried pods, crush at home",
-     "url": "https://www.amazon.ca/dp/B00A7QYYRW",
-     "img": "https://m.media-amazon.com/images/I/71knaN7qkuL._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
-    },
-    {
-     "store": "Amazon.ca",
-     "also": true,
-     "skip": true,
-     "product": "EcoEcho Organic Red Chili Whole Dried - Thai Bird's Eye",
+     "product": "Sundar Crushed Chili",
      "size": "200 g",
-     "price": 19.99,
-     "per": 10.0,
+     "price": 2.39,
+     "per": 1.2,
      "unit": "g",
-     "note": "whole dried pods, crush at home; label says Capsicum annuum",
-     "url": "https://www.amazon.ca/dp/B08KSHSS9Z",
-     "img": "https://m.media-amazon.com/images/I/71GRFt83e1L._AC_SL600_.jpg",
-     "seen": "29 Dec 2026"
+     "url": "https://www.saveonfoods.com/sm/pickup/rsid/937/product/id-00062639333614",
+     "img": "https://images.cdn.saveonfoods.com/cell/00062639333614.jpg",
+     "seen": "25 Dec 2026"
+    },
+    {
+     "store": "Amazon.ca",
+     "product": "Club House Crushed Red Pepper",
+     "size": "350 g",
+     "price": 9.95,
+     "per": 2.84,
+     "unit": "g",
+     "url": "https://www.amazon.ca/dp/B00HEF9SI4",
+     "img": "https://m.media-amazon.com/images/I/81vp-o0LPDL._AC_SL600_.jpg",
+     "seen": "25 Dec 2026"
     },
     {
      "store": "No Frills",
-     "none": "No bird's eye or habanero+ chili flakes online (only cayenne/generic crushed chilies or fresh whole Thai peppers)."
+     "product": "Suraj Crushed Chillies",
+     "size": "200 g",
+     "price": 2.49,
+     "was": 2.99,
+     "per": 1.25,
+     "unit": "g",
+     "url": "https://www.nofrills.ca/en/crushed-chillies/p/20617710_EA",
+     "img": "https://digital.loblaws.ca/PCX/20617710_EA/en/1/20617710_en_front_400.png",
+     "seen": "25 Dec 2026"
     }
-   ]
+   ],
+   "imageStore": "Superstore",
+   "video": "videos/anim-pepper-flakes.mp4"
   },
   {
    "name": "Cajun seasoning",

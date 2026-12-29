@@ -232,9 +232,9 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261229c"></script>
-  <script src="videos.js?v=20261229c"></script>
-  <script src="config.js?v=20261229c"></script>
+  <script src="data.js?v=20261229d"></script>
+  <script src="videos.js?v=20261229d"></script>
+  <script src="config.js?v=20261229d"></script>
   <script>
   (function () {
     "use strict";
@@ -760,7 +760,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261229c"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261229d"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -866,6 +866,45 @@
       return best;
     }
     var STOP = { of: 1, the: 1, a: 1, an: 1, in: 1, on: 1, and: 1, or: 1, for: 1, with: 1, to: 1, at: 1, by: 1, from: 1 };
+    var SYN_GROUPS = [
+      ["pepper flakes", "chili flakes", "chilli flakes", "crushed chili", "crushed chillies", "crushed red pepper", "red pepper flakes", "crushed cayenne"],
+      ["canned beans", "black beans", "kidney beans", "romano beans", "chickpeas", "pinto beans"],
+      ["frozen corn", "whole kernel corn", "bicolour corn", "bicolor corn", "peaches and cream corn", "sweet corn"],
+      ["cilantro", "coriander"],
+      ["scallion", "green onion"],
+      ["mayo", "mayonnaise"],
+      ["ground beef", "minced beef"]
+    ];
+    var SYN_TOK = SYN_GROUPS.map(function (g) { return g.map(tokens); });
+    function wordsMatch(sub, ph, allowFuzzy) {
+      if (sub.length !== ph.length) return false;
+      for (var i = 0; i < sub.length; i++) {
+        var a = stemWord(sub[i]), b = stemWord(ph[i]);
+        if (sub[i] === ph[i] || a === b) continue;
+        if (!allowFuzzy) return false;
+        var max = Math.max(sub[i].length, ph[i].length) >= 7 ? 2 : (Math.min(sub[i].length, ph[i].length) >= 4 ? 1 : 0);
+        if (!max || editDist(sub[i], ph[i], max) > max) return false;
+      }
+      return true;
+    }
+    function synVariants(words, allowFuzzy) {
+      var out = [], seen = {};
+      SYN_TOK.forEach(function (group) {
+        group.forEach(function (ph, gi) {
+          if (!ph.length || ph.length > words.length) return;
+          for (var i = 0; i <= words.length - ph.length; i++) {
+            if (!wordsMatch(words.slice(i, i + ph.length), ph, allowFuzzy)) continue;
+            group.forEach(function (alt, ai) {
+              if (ai === gi) return;
+              var v = words.slice(0, i).concat(alt, words.slice(i + ph.length));
+              var key = v.join(" ");
+              if (!seen[key]) { seen[key] = 1; out.push(v); }
+            });
+          }
+        });
+      });
+      return out;
+    }
     function searchCatalog(products, query) {
       var words = tokens(query);
       if (!words.length) return { items: [], fuzzy: false };
@@ -876,19 +915,27 @@
         var qNorm = tokens(p.q || "").join(" ");
         return { p: p, idx: idx, qNorm: qNorm, hayStr: hw.join(" "), hayWords: hw, hayStems: hw.map(stemWord) };
       });
-      function run(allowFuzzy) {
-        var hits = [];
+      function scoreList(ws, allowFuzzy, bonus, acc) {
+        var st = ws.map(stemWord), nq = ws.join(" ");
         meta.forEach(function (m) {
           var total = 0;
-          for (var i = 0; i < words.length; i++) {
-            var s = wordScore(words[i], stems[i], m.hayStr, m.hayWords, m.hayStems, allowFuzzy);
+          for (var i = 0; i < ws.length; i++) {
+            var s = wordScore(ws[i], st[i], m.hayStr, m.hayWords, m.hayStems, allowFuzzy);
             if (!s) return;
             total += s;
           }
-          if (m.qNorm === normQ) total += 6;
-          else if (m.qNorm.indexOf(normQ) >= 0) total += 3;
-          hits.push({ p: m.p, score: total, idx: m.idx });
+          if (m.qNorm === nq) total += 6;
+          else if (m.qNorm.indexOf(nq) >= 0) total += 3;
+          total += bonus;
+          var prev = acc[m.idx];
+          if (!prev || total > prev.score) acc[m.idx] = { p: m.p, score: total, idx: m.idx };
         });
+      }
+      function run(allowFuzzy) {
+        var acc = {};
+        scoreList(words, allowFuzzy, 4, acc);
+        synVariants(words, allowFuzzy).forEach(function (vw) { scoreList(vw, allowFuzzy, 0, acc); });
+        var hits = Object.keys(acc).map(function (k) { return acc[k]; });
         hits.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
         return hits.slice(0, 12).map(function (x) { return x.p; });
       }
