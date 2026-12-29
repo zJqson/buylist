@@ -232,9 +232,9 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261229a"></script>
-  <script src="videos.js?v=20261229a"></script>
-  <script src="config.js?v=20261229a"></script>
+  <script src="data.js?v=20261229b"></script>
+  <script src="videos.js?v=20261229b"></script>
+  <script src="config.js?v=20261229b"></script>
   <script>
   (function () {
     "use strict";
@@ -760,7 +760,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261229a"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261229b"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
