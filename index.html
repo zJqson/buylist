@@ -232,9 +232,9 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261229d"></script>
-  <script src="videos.js?v=20261229d"></script>
-  <script src="config.js?v=20261229d"></script>
+  <script src="data.js?v=20261229e"></script>
+  <script src="videos.js?v=20261229e"></script>
+  <script src="config.js?v=20261229e"></script>
   <script>
   (function () {
     "use strict";
@@ -760,7 +760,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261229d"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261229e"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -769,11 +769,16 @@
     function bookProducts() {
       var out = [];
       (data.items || []).forEach(function (it) {
+        var sib = [];
+        (it.prices || []).forEach(function (r) { if (r.product) sib.push(r.product); });
+        var sibText = sib.join(" ");
         (it.prices || []).forEach(function (r) {
           if (!https(r.img) || (!r.price && !r.none)) return;
           out.push({
             q: it.name,
             extra: [it.vi || "", r.store || "", r.none || ""].join(" ").trim(),
+            sib: sibText,
+            fromBook: true,
             store: r.store || "",
             name: (r.product || it.name) + (r.size ? " (" + nb(r.size) + ")" : ""),
             rawName: r.product || it.name,
@@ -811,14 +816,22 @@
     function fold(s) {
       var t = String(s || "").toLowerCase();
       if (t.normalize) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return t.replace(/\u0111/g, "d").replace(/t\s*&\s*t/g, "tnt");
+      return t.replace(/\u0111/g, "d").replace(/t\s*&\s*t/g, "tnt").replace(/&/g, " and ");
     }
     function tokens(s) {
       return fold(s).replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
     }
     function stemWord(w) {
+      if (w === "chillies" || w === "chilies" || w === "chilli" || w === "chile" || w === "chiles") return "chili";
       if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
-      if (w.length > 4 && /oes$/.test(w)) return w.slice(0, -2);
+      if (w.length > 5 && /oes$/.test(w)) return w.slice(0, -2);
+      if (w.length > 4 && /(ch|sh|ss|x|z)es$/.test(w)) return w.slice(0, -2);
+      if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3).replace(/(.)\1$/, "$1");
+      if (w.length > 4 && /ed$/.test(w)) {
+        var base = w.slice(0, -2).replace(/(.)\1$/, "$1");
+        return base.length >= 3 ? base : w;
+      }
+      if (w.length > 4 && /[^s]es$/.test(w) && /(ak|at|ic|in|on|ut)es$/.test(w)) return w.slice(0, -2);
       if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
       return w;
     }
@@ -843,39 +856,133 @@
       }
       return prev[n];
     }
-    function wordScore(w, ws, hayStr, hayWords, hayStems, allowFuzzy) {
-      if (hayWords.indexOf(w) >= 0) return 14;
-      if (w.length >= 3 && hayWords.some(function (hw) { return hw.indexOf(w) === 0; })) return 13;
-      if (w.length >= 3 && hayStr.indexOf(w) >= 0) return 12;
-      if (ws !== w && hayStems.indexOf(ws) >= 0) return 10;
-      if (ws.length >= 3 && hayStr.indexOf(ws) >= 0) return 9;
+    function trigrams(w) {
+      var p = "^" + w + "$", out = {};
+      if (p.length < 3) { out[p] = 1; return out; }
+      for (var i = 0; i <= p.length - 3; i++) out[p.slice(i, i + 3)] = 1;
+      return out;
+    }
+    function triSim(a, b) {
+      if (a.length < 3 || b.length < 3) return 0;
+      var ta = trigrams(a), tb = trigrams(b), inter = 0, union = 0, k;
+      for (k in ta) { if (tb[k]) inter++; union++; }
+      for (k in tb) { if (!ta[k]) union++; }
+      return union ? inter / union : 0;
+    }
+    function wordMatchScore(w, ws, hayStr, hayWords, hayStems, allowFuzzy) {
+      if (hayWords.indexOf(w) >= 0) return 1.0;
+      if (w.length >= 3 && hayWords.some(function (hw) { return hw.indexOf(w) === 0; })) return 0.92;
+      if (ws.length >= 3 && hayStems.indexOf(ws) >= 0) return 0.88;
+      if (w.length >= 3 && hayStr.indexOf(w) >= 0) return 0.8;
+      if (ws.length >= 3 && hayStr.indexOf(ws) >= 0) return 0.72;
       if (!allowFuzzy) return 0;
       var max = w.length >= 7 ? 2 : (w.length >= 4 ? 1 : 0);
-      if (!max) return 0;
       var best = 0;
       for (var i = 0; i < hayWords.length; i++) {
         var hw = hayWords[i];
         if (hw.length < 3) continue;
-        if (w[0] !== hw[0] && !(w.length >= 2 && hw.length >= 2 && w[0] === hw[1] && w[1] === hw[0])) continue;
-        var d = editDist(w, hw, max);
-        if (d <= max) {
-          var pts = d === 1 ? 6 : 4;
-          if (pts > best) best = pts;
+        var hws = hayStems[i];
+        if (max && (w[0] === hw[0] || (w.length >= 2 && hw.length >= 2 && w[0] === hw[1] && w[1] === hw[0]))) {
+          var d = editDist(w, hw, max);
+          if (d <= max) {
+            var pts = d === 1 ? 0.56 : 0.44;
+            if (pts > best) best = pts;
+          }
+          if (ws !== w || hws !== hw) {
+            var ds = editDist(ws, hws, max);
+            if (ds <= max) {
+              var pts2 = ds === 1 ? 0.52 : 0.42;
+              if (pts2 > best) best = pts2;
+            }
+          }
+        }
+        if (w.length >= 4 && hw.length >= 4 && Math.abs(w.length - hw.length) <= 4) {
+          var ts = triSim(w, hw);
+          if (ts >= 0.42) {
+            var tpts = 0.36 + ts * 0.16;
+            if (tpts > best) best = tpts;
+          }
         }
       }
       return best;
     }
     var STOP = { of: 1, the: 1, a: 1, an: 1, in: 1, on: 1, and: 1, or: 1, for: 1, with: 1, to: 1, at: 1, by: 1, from: 1 };
-    var SYN_GROUPS = [
-      ["pepper flakes", "chili flakes", "chilli flakes", "crushed chili", "crushed chillies", "crushed red pepper", "red pepper flakes", "crushed cayenne"],
-      ["canned beans", "black beans", "kidney beans", "romano beans", "chickpeas", "pinto beans"],
-      ["frozen corn", "whole kernel corn", "bicolour corn", "bicolor corn", "peaches and cream corn", "sweet corn"],
-      ["cilantro", "coriander"],
+    var FILLER = { organic: 1, fresh: 1, natural: 1, large: 1, small: 1, pack: 1, size: 1, value: 1, style: 1, brand: 1, no: 1, free: 1, red: 1, white: 1, hot: 1, whole: 1, pure: 1, original: 1, extra: 1, added: 1, salt: 1, sugar: 1 };
+    var SYN = [
+      // form words
+      ["flakes", "crushed", "coarse"],
+      ["powder", "ground"],
+      ["canned", "tin", "tinned"],
+      ["frozen", "iqf"],
+      ["fresh", "raw"],
+      ["bag", "pack", "club"],
+      // common grocery aliases (extend here as needed)
+      ["pepper flakes", "chili flakes", "crushed chili", "crushed red pepper", "red pepper flakes", "chili", "cayenne"],
+      ["cayenne", "red pepper"],
       ["scallion", "green onion"],
+      ["cilantro", "coriander"],
+      ["bell pepper", "capsicum"],
       ["mayo", "mayonnaise"],
-      ["ground beef", "minced beef"]
+      ["soda", "pop"],
+      ["ramen", "instant noodle"],
+      ["ground beef", "minced beef"],
+      ["ground pork", "minced pork"],
+      ["ketchup", "catsup"],
+      ["shrimp", "prawn"],
+      ["eggplant", "aubergine"],
+      ["zucchini", "courgette"],
+      ["bok choy", "pak choi"],
+      ["scallop", "sea scallop"],
+      ["tofu", "bean curd"],
+      ["soya", "soy"],
+      ["yoghurt", "yogurt"],
+      ["katsu", "cutlet"],
+      ["baguette", "french bread", "banh mi"],
+      ["tortilla", "wrap"],
+      ["sriracha", "hot sauce"],
+      ["stock", "broth"],
+      ["cornstarch", "corn starch"],
+      ["sugar", "granulated"],
+      ["flour", "all purpose"],
+      ["oat", "oatmeal"]
     ];
-    var SYN_TOK = SYN_GROUPS.map(function (g) { return g.map(tokens); });
+    var SYN_TOK = SYN.map(function (g) { return g.map(tokens); });
+    var _idxProducts = null, _idxCache = null;
+    function buildIndex(products) {
+      if (_idxProducts === products && _idxCache) return _idxCache;
+      var df = {}, N = products.length || 1;
+      var meta = products.map(function (p, idx) {
+        var pw = tokens([p.q || "", p.name || "", p.extra || "", p.store || ""].join(" "));
+        var ps = pw.map(stemWord);
+        var sw = tokens(p.sib || "");
+        var ss = sw.map(stemWord);
+        var qNorm = tokens(p.q || "").join(" ");
+        var nw = tokens(p.name || "");
+        var nameNorm = nw.join(" ");
+        var seen = {};
+        ps.forEach(function (t) { if (!seen[t]) { seen[t] = 1; df[t] = (df[t] || 0) + 1; } });
+        return { p: p, idx: idx, qNorm: qNorm, nameNorm: nameNorm,
+                 nameWords: nw, nameStems: nw.map(stemWord),
+                 hayStr: pw.join(" "), hayWords: pw, hayStems: ps,
+                 sibStr: sw.join(" "), sibWords: sw, sibStems: ss };
+      });
+      var idf = {};
+      Object.keys(df).forEach(function (t) {
+        var w = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5));
+        if (STOP[t]) w *= 0.15;
+        else if (FILLER[t]) w *= 0.45;
+        idf[t] = Math.max(0.25, w);
+      });
+      _idxProducts = products;
+      _idxCache = { meta: meta, idf: idf, maxIdf: Math.log(1 + (N + 0.5) / 0.5) };
+      return _idxCache;
+    }
+    function tokWeight(index, w, ws) {
+      if (STOP[w]) return 0.25;
+      var base = index.idf[ws] !== undefined ? index.idf[ws] : index.maxIdf;
+      if (FILLER[w]) base *= 0.45;
+      return Math.max(0.25, base);
+    }
     function wordsMatch(sub, ph, allowFuzzy) {
       if (sub.length !== ph.length) return false;
       for (var i = 0; i < sub.length; i++) {
@@ -883,7 +990,7 @@
         if (sub[i] === ph[i] || a === b) continue;
         if (!allowFuzzy) return false;
         var max = Math.max(sub[i].length, ph[i].length) >= 7 ? 2 : (Math.min(sub[i].length, ph[i].length) >= 4 ? 1 : 0);
-        if (!max || editDist(sub[i], ph[i], max) > max) return false;
+        if (!max || (editDist(sub[i], ph[i], max) > max && triSim(sub[i], ph[i]) < 0.48)) return false;
       }
       return true;
     }
@@ -908,52 +1015,68 @@
     function searchCatalog(products, query) {
       var words = tokens(query);
       if (!words.length) return { items: [], fuzzy: false };
-      var normQ = words.join(" "), stems = words.map(stemWord);
-      var meta = products.map(function (p, idx) {
-        var hay = [p.q || "", p.extra || "", p.store || "", p.name || ""].join(" ");
-        var hw = tokens(hay);
-        var qNorm = tokens(p.q || "").join(" ");
-        return { p: p, idx: idx, qNorm: qNorm, hayStr: hw.join(" "), hayWords: hw, hayStems: hw.map(stemWord) };
-      });
-      function scoreList(ws, allowFuzzy, bonus, acc) {
+      var index = buildIndex(products);
+      var meta = index.meta;
+      function scoreList(ws, allowFuzzy, useSib, bonus, acc) {
         var st = ws.map(stemWord), nq = ws.join(" ");
+        var wt = ws.map(function (w, i) { return tokWeight(index, w, st[i]); });
         meta.forEach(function (m) {
-          var total = 0;
+          var total = 0, nameHit = 0;
           for (var i = 0; i < ws.length; i++) {
-            var s = wordScore(ws[i], st[i], m.hayStr, m.hayWords, m.hayStems, allowFuzzy);
+            var s = wordMatchScore(ws[i], st[i], m.hayStr, m.hayWords, m.hayStems, allowFuzzy);
+            if (!s && useSib && m.sibWords.length) {
+              s = wordMatchScore(ws[i], st[i], m.sibStr, m.sibWords, m.sibStems, allowFuzzy) * 0.3;
+            }
             if (!s) return;
-            total += s;
+            total += s * wt[i];
+            if (m.nameWords.length && wordMatchScore(ws[i], st[i], m.nameNorm, m.nameWords, m.nameStems, allowFuzzy)) nameHit++;
           }
-          if (m.qNorm === nq) total += 6;
-          else if (m.qNorm.indexOf(nq) >= 0) total += 3;
+          if (m.qNorm === nq) total += 6.0;
+          else if (m.qNorm && m.qNorm.indexOf(nq) >= 0) total += 1.5;
+          if (m.nameNorm && m.nameNorm.indexOf(nq) >= 0) total += 2.0;
+          else if (nameHit === ws.length && !m.p.fromBook) total += 1.2;
+          if (m.p.fromBook) total += 5.0;
           total += bonus;
           var prev = acc[m.idx];
           if (!prev || total > prev.score) acc[m.idx] = { p: m.p, score: total, idx: m.idx };
         });
       }
-      function run(allowFuzzy) {
-        var acc = {};
-        scoreList(words, allowFuzzy, 4, acc);
-        synVariants(words, allowFuzzy).forEach(function (vw) { scoreList(vw, allowFuzzy, 0, acc); });
+      function finish(acc) {
         var hits = Object.keys(acc).map(function (k) { return acc[k]; });
         hits.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
         return hits.slice(0, 12).map(function (x) { return x.p; });
       }
+      function run(allowFuzzy) {
+        var acc = {};
+        scoreList(words, allowFuzzy, false, 6.0, acc);
+        synVariants(words, allowFuzzy).forEach(function (vw) { scoreList(vw, allowFuzzy, false, 3.5, acc); });
+        var direct = finish(acc);
+        if (direct.length) return direct;
+        // Cross-row sibling tokens (only when primary fields returned 0 hits, e.g. finding sibling SKUs)
+        scoreList(words, allowFuzzy, true, 0, acc);
+        synVariants(words, allowFuzzy).forEach(function (vw) { scoreList(vw, allowFuzzy, true, -1.0, acc); });
+        return finish(acc);
+      }
       function runPartial() {
         var meaningful = words.filter(function (w) { return w.length >= 2 && !STOP[w]; });
-        if (meaningful.length < 2) return [];
-        var mStems = meaningful.map(stemWord), hits = [];
+        if (!meaningful.length) return [];
+        var mStems = meaningful.map(stemWord);
+        var wt = meaningful.map(function (w, i) { return tokWeight(index, w, mStems[i]); });
+        var hits = [];
         meta.forEach(function (m) {
           var matched = 0, total = 0;
           for (var i = 0; i < meaningful.length; i++) {
-            var s = wordScore(meaningful[i], mStems[i], m.hayStr, m.hayWords, m.hayStems, true);
-            if (s) { matched++; total += s; }
+            var s = wordMatchScore(meaningful[i], mStems[i], m.hayStr, m.hayWords, m.hayStems, true);
+            if (!s && m.sibWords.length) {
+              s = wordMatchScore(meaningful[i], mStems[i], m.sibStr, m.sibWords, m.sibStems, true) * 0.35;
+            }
+            if (s) { matched++; total += s * wt[i]; }
           }
           if (!matched) return;
-          if (m.qNorm && meaningful.some(function (w) { return m.qNorm.indexOf(w) >= 0; })) total += 2;
+          if (m.qNorm && meaningful.some(function (w) { return m.qNorm.indexOf(w) >= 0; })) total += 0.8;
           hits.push({ p: m.p, matched: matched, score: total, idx: m.idx });
         });
-        hits.sort(function (a, b) { return b.matched - a.matched || b.score - a.score || a.idx - b.idx; });
+        hits.sort(function (a, b) { return b.score - a.score || b.matched - a.matched || a.idx - b.idx; });
         return hits.slice(0, 12).map(function (x) { return x.p; });
       }
       var exact = run(false);
