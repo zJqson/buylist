@@ -800,6 +800,15 @@ window.BUYLIST = {
      "seen": "28 Dec 2026"
     },
     {
+     "store": "Costco",
+     "also": true,
+     "product": "Dunya Organic Black Beans, 8 x 540 mL",
+     "size": "4.32 L",
+     "none": "No price online. Costco Business Centre / warehouse item 1909110 (Dunya Harvest Organic Black Beans, 8 × 540 mL).",
+     "url": "https://www.costcobusinesscentre.ca/p/-/dunya-organic-black-beans--8-x-540-ml/4201009710",
+     "img": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:2244d94f-a33b-45f4-9254-ada7a5999a56/as/1909110__1.jpg?width=350"
+    },
+    {
      "store": "Superstore",
      "product": "No Name Dark Red Kidney Beans",
      "size": "540 mL",

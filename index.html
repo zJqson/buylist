@@ -201,7 +201,7 @@
 
     <form class="panel" id="addform" hidden>
       <strong>Add an item</strong>
-      <input type="text" id="add-name" placeholder="Name, for example: Milk" maxlength="60" autocomplete="off">
+      <input type="text" id="add-name" placeholder="Name, for example: Milk" maxlength="60" autocomplete="off" enterkeyhint="search">
       <input type="text" id="add-vi" placeholder="Vietnamese name (optional)" maxlength="60" lang="vi" autocomplete="off">
       <div class="btns"><button type="button" class="tool" id="add-find">Find store pictures</button></div>
       <div class="pick" id="add-pick"></div>
@@ -232,9 +232,9 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js"></script>
-  <script src="videos.js"></script>
-  <script src="config.js"></script>
+  <script src="data.js?v=20261228b"></script>
+  <script src="videos.js?v=20261228b"></script>
+  <script src="config.js?v=20261228b"></script>
   <script>
   (function () {
     "use strict";
@@ -735,8 +735,9 @@
 
     // ---------------------------------------------------------------- editing (the owner's Google account, saved in Firebase)
     var toastTimer = 0;
-    function say(text) {
+    function say(text, noToast) {
       $("edit-msg").textContent = text || "";
+      if (noToast) return;
       clearTimeout(toastTimer); $("toast").textContent = text || ""; $("toast").hidden = !text;
       if (text) toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
     }
@@ -744,7 +745,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261228b"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -754,22 +755,23 @@
       var out = [];
       (data.items || []).forEach(function (it) {
         (it.prices || []).forEach(function (r) {
-          if (r.none || !https(r.img) || !r.price) return;
+          if (!https(r.img) || (!r.price && !r.none)) return;
           out.push({
             q: it.name,
-            extra: [it.vi || "", r.store || ""].join(" ").trim(),
+            extra: [it.vi || "", r.store || "", r.none || ""].join(" ").trim(),
             store: r.store || "",
             name: (r.product || it.name) + (r.size ? " (" + nb(r.size) + ")" : ""),
             rawName: r.product || it.name,
             size: r.size || "",
-            price: r.price,
+            price: r.price || 0,
             was: r.was || null,
             per: r.per || null,
             unit: r.unit || "",
             image: bigger(r.img),
             thumb: r.img,
             url: r.url || "",
-            note: r.note || ""
+            note: r.note || "",
+            none: r.none || ""
           });
         });
       });
@@ -828,6 +830,7 @@
     }
     function wordScore(w, ws, hayStr, hayWords, hayStems, allowFuzzy) {
       if (hayWords.indexOf(w) >= 0) return 14;
+      if (w.length >= 3 && hayWords.some(function (hw) { return hw.indexOf(w) === 0; })) return 13;
       if (w.length >= 3 && hayStr.indexOf(w) >= 0) return 12;
       if (ws !== w && hayStems.indexOf(ws) >= 0) return 10;
       if (ws.length >= 3 && hayStr.indexOf(ws) >= 0) return 9;
@@ -847,6 +850,7 @@
       }
       return best;
     }
+    var STOP = { of: 1, the: 1, a: 1, an: 1, in: 1, on: 1, and: 1, or: 1, for: 1, with: 1, to: 1, at: 1, by: 1, from: 1 };
     function searchCatalog(products, query) {
       var words = tokens(query);
       if (!words.length) return { items: [], fuzzy: false };
@@ -873,19 +877,46 @@
         hits.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
         return hits.slice(0, 12).map(function (x) { return x.p; });
       }
+      function runPartial() {
+        var meaningful = words.filter(function (w) { return w.length >= 2 && !STOP[w]; });
+        if (meaningful.length < 2) return [];
+        var mStems = meaningful.map(stemWord), hits = [];
+        meta.forEach(function (m) {
+          var matched = 0, total = 0;
+          for (var i = 0; i < meaningful.length; i++) {
+            var s = wordScore(meaningful[i], mStems[i], m.hayStr, m.hayWords, m.hayStems, true);
+            if (s) { matched++; total += s; }
+          }
+          if (!matched) return;
+          if (m.qNorm && meaningful.some(function (w) { return m.qNorm.indexOf(w) >= 0; })) total += 2;
+          hits.push({ p: m.p, matched: matched, score: total, idx: m.idx });
+        });
+        hits.sort(function (a, b) { return b.matched - a.matched || b.score - a.score || a.idx - b.idx; });
+        return hits.slice(0, 12).map(function (x) { return x.p; });
+      }
       var exact = run(false);
       if (exact.length) return { items: exact, fuzzy: false };
-      return { items: run(true), fuzzy: true };
+      var fuzzy = run(true);
+      if (fuzzy.length) return { items: fuzzy, fuzzy: true };
+      return { items: runPartial(), fuzzy: true };
     }
-    function picker(container, query, chosen) {
+    function picker(container, query, chosen, opts) {
+      opts = opts || {};
+      var isStale = opts.isStale || function () { return false; };
       container.textContent = "";
       return allProducts().then(function (products) {
+        if (isStale()) return { stale: true, count: 0, items: [], fuzzy: false };
         var res = searchCatalog(products, query), found = res.items;
-        if (!found.length) { say("No store picture for \u201c" + query + "\u201d. Paste a picture address, or add it without one."); return; }
+        container.textContent = "";
+        if (!found.length) {
+          say("No store picture for \u201c" + query + "\u201d. Paste a picture address, or add it without one.", opts.silent);
+          return { stale: false, count: 0, items: [], fuzzy: false };
+        }
         var stores = [];
         found.forEach(function (p) { var s = p.store || "Save-On-Foods"; if (stores.indexOf(s) < 0) stores.push(s); });
-        if (res.fuzzy) say("Closest matches for \u201c" + query + "\u201d. Tap a picture (" + stores.join(", ") + ").");
-        else say("Tap a picture (" + (stores.length === 1 ? "from " + stores[0] : stores.join(", ")) + ").");
+        if (opts.doneMsg) say(opts.doneMsg + " (" + (stores.length === 1 ? stores[0] : stores.join(", ")) + ")", opts.silent);
+        else if (res.fuzzy) say("Closest matches for \u201c" + query + "\u201d. Tap a picture (" + stores.join(", ") + ").", opts.silent);
+        else say("Tap a picture (" + (stores.length === 1 ? "from " + stores[0] : stores.join(", ")) + ").", opts.silent);
         found.forEach(function (p, k) {
           var b = el("button"); b.type = "button";
           var label = (p.store ? p.store + ": " : "") + p.name + (p.price ? " " + money(p.price) : "");
@@ -897,9 +928,11 @@
           container.appendChild(b);
           if (k === 0) b.click();
         });
-      }).catch(function (e) { say(e.message); });
+        return { stale: false, count: found.length, items: found, fuzzy: res.fuzzy };
+      }).catch(function (e) { if (!isStale()) say(e.message, opts.silent); return { stale: false, count: 0, items: [], fuzzy: false }; });
     }
     function rowFrom(p) {
+      if (p.none && !p.price) return { store: p.store || "Save-On-Foods", none: p.none, img: p.thumb, url: p.url };
       var row = { store: p.store || "Save-On-Foods", product: (p.rawName || p.name).replace(" - ", " "), price: p.price, img: p.thumb, url: p.url };
       if (p.size) row.size = p.size;
       if (p.per && p.unit) { row.per = p.per; row.unit = p.unit; }
@@ -1049,16 +1082,29 @@
       });
       pic.addEventListener("click", function () {
         boxEl.textContent = "";
-        var q = el("input"); q.type = "text"; q.value = item.name;
+        var q = el("input"); q.type = "text"; q.value = item.name; q.setAttribute("enterkeyhint", "search"); q.autocomplete = "off";
         var find = el("button", "tool", "Find store pictures"); find.type = "button";
         var grid = el("div", "pick");
         var url = el("input"); url.type = "url"; url.placeholder = "or paste a picture address (https://...)";
-        var chosen = null;
+        var chosen = null, picTimer = 0, picSeq = 0;
         var ok = el("button", "tool go", "Use this picture"); ok.type = "button";
-        find.addEventListener("click", function () { picker(grid, q.value.trim(), function (p) { chosen = p; }); });
+        function runPicSearch(fromAction) {
+          clearTimeout(picTimer);
+          var term = q.value.trim(), seq = ++picSeq;
+          chosen = null;
+          if (!term || (!fromAction && term.length < 2)) { grid.textContent = ""; return; }
+          picker(grid, term, function (p) { if (seq === picSeq) chosen = p; }, { isStale: function () { return seq !== picSeq; }, silent: !fromAction });
+        }
+        find.addEventListener("click", function () { runPicSearch(true); });
+        q.addEventListener("input", function () {
+          chosen = null; grid.textContent = ""; clearTimeout(picTimer);
+          if (q.value.trim().length >= 2) picTimer = setTimeout(function () { runPicSearch(false); }, 150);
+          else picSeq++;
+        });
+        q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); runPicSearch(true); } });
         ok.addEventListener("click", function () { edit.setPicture(item.name, chosen, url.value.trim()).catch(function (e) { say(e.message); }); });
         boxEl.appendChild(q); boxEl.appendChild(find); boxEl.appendChild(grid); boxEl.appendChild(url); boxEl.appendChild(ok);
-        find.click();
+        runPicSearch(true);
       });
       bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(keep); bar.appendChild(rm);
       wrap.appendChild(bar); wrap.appendChild(boxEl);
@@ -1082,17 +1128,44 @@
       hiddenPanel("removed", (remote && remote.removed) || [], "Removed (tap to bring back)", edit.restore);
     }
 
-    var addChoice = null;
-    $("add-find").addEventListener("click", function () {
-      var q = $("add-name").value.trim();
+    var addChoice = null, addTimer = 0, addSeq = 0;
+    function runAddSearch(fromAction, doneMsg) {
+      clearTimeout(addTimer);
+      var q = $("add-name").value.trim(), seq = ++addSeq;
       addChoice = null;
-      if (q) picker($("add-pick"), q, function (p) { addChoice = p; }); else say("Type a name first.");
+      if (!q || (!fromAction && q.length < 2)) {
+        $("add-pick").textContent = "";
+        if (fromAction) say("Type a name first."); else $("edit-msg").textContent = "";
+        return Promise.resolve({ stale: false, count: 0, items: [], fuzzy: false });
+      }
+      return picker($("add-pick"), q, function (p) { if (seq === addSeq) addChoice = p; }, {
+        isStale: function () { return seq !== addSeq; },
+        silent: !fromAction,
+        doneMsg: doneMsg
+      });
+    }
+    $("add-find").addEventListener("click", function () { runAddSearch(true); });
+    $("add-name").addEventListener("input", function () {
+      addChoice = null; $("add-pick").textContent = ""; clearTimeout(addTimer);
+      var q = $("add-name").value.trim();
+      if (q.length >= 2) addTimer = setTimeout(function () { runAddSearch(false); }, 150);
+      else { addSeq++; $("edit-msg").textContent = ""; }
     });
-    $("add-name").addEventListener("input", function () { addChoice = null; $("add-pick").textContent = ""; });
+    $("add-name").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); runAddSearch(true, "Pick a picture below, then tap Add to the list."); }
+    });
     $("addform").addEventListener("submit", function (e) {
-      e.preventDefault();
-      edit.add($("add-name").value, $("add-vi").value, addChoice, $("add-url").value.trim()).then(function () {
-        $("addform").reset(); $("add-pick").textContent = ""; addChoice = null;
+      e.preventDefault(); clearTimeout(addTimer);
+      var name = $("add-name").value.trim(), vi = $("add-vi").value, url = $("add-url").value.trim();
+      if (!name) { say("a name is needed"); return; }
+      var ready = (https(url) || addChoice) ? Promise.resolve(addChoice) : allProducts().then(function (products) {
+        var res = searchCatalog(products, name);
+        return res.items[0] || null;
+      }).catch(function () { return null; });
+      ready.then(function (choice) {
+        return edit.add(name, vi, choice, url);
+      }).then(function () {
+        addSeq++; $("addform").reset(); $("add-pick").textContent = ""; addChoice = null;
       }).catch(function (err) { say(err.message); });
     });
 
