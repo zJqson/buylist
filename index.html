@@ -50,6 +50,13 @@
     .pick button.sel { border-color: var(--accent); background: var(--best); }
     .pick img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
     .msg { margin: 0; font-size: .9rem; color: var(--muted); }
+    .live-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: .78rem; color: var(--muted); }
+    .live-bar[hidden] { display: none; }
+    .live-chip { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-weight: 600; }
+    .live-chip.ok { border-color: var(--border-on); color: var(--accent); }
+    .live-chip.warn { border-color: var(--danger); color: var(--danger); }
+    .live-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 5px; background: var(--accent); color: var(--accent-text); font-size: .64rem; font-weight: 700; vertical-align: middle; }
+    .live-tag.cached { background: var(--border); color: var(--text); }
     ul.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
     .tile { position: relative; display: flex; min-width: 0; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
     .tile.on { border-color: var(--border-on); background: var(--checked); }
@@ -203,7 +210,8 @@
       <strong>Add an item</strong>
       <input type="text" id="add-name" placeholder="Name, for example: Milk" maxlength="60" autocomplete="off" enterkeyhint="search">
       <input type="text" id="add-vi" placeholder="Vietnamese name (optional)" maxlength="60" lang="vi" autocomplete="off">
-      <div class="btns"><button type="button" class="tool" id="add-find">Find store pictures</button></div>
+      <div class="btns"><button type="button" class="tool" id="add-find">Find store pictures</button><button type="button" class="tool" id="add-live" hidden>Search stores live</button></div>
+      <div class="live-bar" id="live-status" aria-live="polite" hidden></div>
       <div class="pick" id="add-pick"></div>
       <input type="url" id="add-url" placeholder="or paste a picture address (https://...)">
       <div class="btns"><button type="submit" class="tool go">Add to the list</button><button type="button" class="tool" id="signout">Sign out</button></div>
@@ -232,15 +240,16 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261229e"></script>
-  <script src="videos.js?v=20261229e"></script>
-  <script src="config.js?v=20261229e"></script>
+  <script src="data.js?v=20261229f"></script>
+  <script src="videos.js?v=20261229f"></script>
+  <script src="config.js?v=20261229f"></script>
   <script>
   (function () {
     "use strict";
     var data = window.BUYLIST || { items: [] };
     var cfg = window.BUYLIST_CONFIG || {};
-    var KEY = "buylist-ticks-v1", THEME = "buylist-theme";
+    var KEY = "buylist-ticks-v1", THEME = "buylist-theme", LIVE_TOKEN_KEY = "buylist-live-token";
+    var LIVE_URL = String(cfg.liveSearchUrl || "").replace(/\/+$/, "");
     var CACHE = "buylist-remote-v1:" + ((cfg.firebase && cfg.firebase.projectId) || "default");
     var $ = function (id) { return document.getElementById(id); };
     var list = $("list"), countEl = $("count"), clearBtn = $("clear");
@@ -329,10 +338,22 @@
     function view(it) {
       var b = book(it.book || it.name);
       var image = it.image || (b && b.image) || "";
+      var prices = b ? b.prices.slice() : (it.row ? [it.row] : []);
+      if (b && it.row && it.row.live) {
+        var matched = false;
+        prices = prices.map(function (r) {
+          if (r.store === it.row.store && ((it.row.url && r.url === it.row.url) || (it.row.product && r.product === it.row.product))) {
+            matched = true;
+            return it.row;
+          }
+          return r;
+        });
+        if (!matched) prices.unshift(it.row);
+      }
       return {
         name: it.name, vi: it.vi || "", image: image, imageStore: it.imageStore || (b && b.imageStore) || "",
         own: !!it.image && (!b || it.image !== b.image), pick: it.pick || null,
-        prices: b ? b.prices : (it.row ? [it.row] : []),
+        prices: prices,
         tip: b ? b.tip : (it.row ? "Price from " + it.row.store + " only (" + (it.added || "") + "). The other stores come with the next price update." : "")
       };
     }
@@ -689,6 +710,7 @@
     }
     function hideSheet() {
       var was = openName;
+      stopLivePoll("pic");
       openName = null; current = null; sheetBody.textContent = "";                                  // the video stops
       sheet.hidden = true; document.documentElement.classList.remove("sheet-open");
       Array.prototype.forEach.call(list.children, function (li) { if (li.dataset.name === was) li.firstChild.focus({ preventScroll: true }); });
@@ -731,6 +753,8 @@
       $("credit").textContent = "Pictures: each store's own website. " + (Object.keys(VIDEOS).length ? "Videos made with Meta AI from those pictures. " : "") +
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
+      if ($("add-live")) $("add-live").hidden = !(editing && LIVE_URL);
+      if (!editing) { stopLivePoll(); clearTimeout(addLiveTimer); }
       renderHidden();
       if (remoteReady && openName !== null && !showDetail(keep) && (remote || !cfg.firebase)) closeItem();
     }
@@ -760,7 +784,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261229e"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261229f"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -797,18 +821,196 @@
       });
       return out;
     }
+    var liveByKey = {}, liveState = { offlineUntil: 0, pollTimers: {}, seq: { add: 0, pic: 0 } };
+    function prodKey(p) {
+      return String(p.url || ((p.store || "Save-On-Foods") + "|" + (p.rawName || p.name || ""))).toLowerCase();
+    }
+    function stopLivePoll(scope) {
+      if (scope) {
+        clearTimeout(liveState.pollTimers[scope]);
+        delete liveState.pollTimers[scope];
+        return;
+      }
+      Object.keys(liveState.pollTimers).forEach(function (k) {
+        clearTimeout(liveState.pollTimers[k]);
+        delete liveState.pollTimers[k];
+      });
+    }
+    function liveFetch(path, opts, timeoutMs) {
+      // Parents' NFC read view MUST NEVER call the PC.
+      if (!editing || !LIVE_URL || !window.fetch) return Promise.reject(new Error("disabled"));
+      opts = opts || {};
+      var headers = Object.assign({}, opts.headers || {});
+      var tok = (store(LIVE_TOKEN_KEY) || "").trim();
+      if (tok) headers["X-Buylist-Token"] = tok;
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 2500) : 0;
+      return fetch(LIVE_URL + path, Object.assign({}, opts, { headers: headers, signal: ctrl ? ctrl.signal : undefined }))
+        .then(function (r) {
+          clearTimeout(timer);
+          return r.json().catch(function () { return {}; }).then(function (body) {
+            if (r.status === 401) { var e = new Error("auth"); e.status = 401; e.body = body; throw e; }
+            if (!r.ok) { var e2 = new Error(body.error || ("HTTP " + r.status)); e2.status = r.status; e2.body = body; throw e2; }
+            liveState.offlineUntil = 0;
+            return body;
+          });
+        })
+        .catch(function (e) {
+          clearTimeout(timer);
+          throw e;
+        });
+    }
+    function mergeLiveResults(items) {
+      if (!Array.isArray(items)) return 0;
+      var added = 0;
+      items.forEach(function (p) {
+        if (!p || !p.store || !(p.img || p.thumb)) return;
+        var k = prodKey(p);
+        liveByKey[k] = Object.assign({}, p, {
+          image: p.image || bigger(p.img || p.thumb),
+          thumb: p.thumb || p.img || "",
+          live: true
+        });
+        added++;
+      });
+      return added;
+    }
+    function renderLiveBar(bar, statusMap, noteText, opts) {
+      if (!bar) return;
+      opts = opts || {};
+      bar.textContent = "";
+      if (!LIVE_URL || !editing) { bar.hidden = true; return; }
+      var hasContent = false;
+      if (noteText) {
+        bar.appendChild(el("span", "live-chip" + (opts.warn ? " warn" : (opts.ok ? " ok" : "")), noteText));
+        hasContent = true;
+      }
+      if (statusMap) {
+        Object.keys(statusMap).forEach(function (storeName) {
+          var st = statusMap[storeName] || {}, s = st.status || "", label = "", cls = "live-chip";
+          if (s === "ok") { label = storeName + ": live (" + (st.count || 0) + ")"; cls += " ok"; }
+          else if (s === "cached") { label = storeName + ": cached (" + (st.count || 0) + ")"; }
+          else if (s === "running" || s === "queued") { label = storeName + ": checking..."; }
+          else if (s === "bot_check") {
+            var m = Math.max(1, Math.round((st.retry_after_sec || 600) / 60));
+            label = storeName + ": bot check (" + m + "m pause)"; cls += " warn";
+          } else if (s === "cooldown") {
+            var mc = Math.max(1, Math.round((st.retry_after_sec || 60) / 60));
+            label = storeName + ": paused (" + mc + "m)"; cls += " warn";
+          } else if (s === "error") { label = storeName + ": error"; cls += " warn"; }
+          else if (s === "pending") { return; }
+          if (label) { bar.appendChild(el("span", cls, label)); hasContent = true; }
+        });
+      }
+      if (opts.needToken) {
+        var kb = el("button", "link", "Enter PC bridge key"); kb.type = "button";
+        kb.addEventListener("click", function () {
+          var entered = window.prompt("PC live-search bridge key (stored only on this device):", store(LIVE_TOKEN_KEY) || "");
+          if (entered !== null) { store(LIVE_TOKEN_KEY, entered.trim()); if (opts.onRetry) opts.onRetry(); }
+        });
+        bar.appendChild(kb);
+        hasContent = true;
+      }
+      if (opts.refreshName) {
+        var rb = el("button", "link", "Refresh prices on PC"); rb.type = "button";
+        rb.addEventListener("click", function () {
+          edit.refreshOnPc(opts.refreshName).then(function () { say("Queued price refresh on PC."); }).catch(function () { say("PC live search: offline", true); });
+        });
+        bar.appendChild(rb);
+        hasContent = true;
+      }
+      bar.hidden = !hasContent;
+    }
+    function runLiveQuery(scope, q, withBrowser, bar, onMerged) {
+      if (!editing || !LIVE_URL || !q || q.length < 2) return Promise.resolve(null);
+      if (!withBrowser && Date.now() < liveState.offlineUntil) {
+        renderLiveBar(bar, null, "PC live search: offline", { warn: true });
+        return Promise.resolve(null);
+      }
+      stopLivePoll(scope);
+      var lseq = ++liveState.seq[scope];
+      renderLiveBar(bar, null, withBrowser ? "Checking stores live..." : "Checking fast stores...");
+      var path = "/search?q=" + encodeURIComponent(q) + "&stores=fast";
+      return liveFetch(path, {}, 2500).then(function (fastRes) {
+        if (!editing || lseq !== liveState.seq[scope]) return null;
+        var storesMap = Object.assign({}, fastRes.stores || {});
+        if (fastRes.results && fastRes.results.length) {
+          mergeLiveResults(fastRes.results);
+          if (onMerged) onMerged();
+        }
+        renderLiveBar(bar, storesMap, "", { refreshName: q });
+        if (!withBrowser) return fastRes;
+        return liveFetch("/search/browser", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q: q })
+        }, 5000).then(function (job) {
+          if (!editing || lseq !== liveState.seq[scope]) return null;
+          function applyJob(j) {
+            if (!editing || lseq !== liveState.seq[scope]) return;
+            Object.keys(j.stores || {}).forEach(function (st) { storesMap[st] = j.stores[st]; });
+            if (j.results && j.results.length) {
+              mergeLiveResults(j.results);
+              if (onMerged) onMerged();
+            }
+            renderLiveBar(bar, storesMap, j.status === "running" || j.status === "queued" ? "Checking browser stores..." : "", { refreshName: q });
+            if (j.status === "queued" || j.status === "running") {
+              liveState.pollTimers[scope] = setTimeout(function () {
+                if (!editing || lseq !== liveState.seq[scope]) return;
+                liveFetch("/search/job/" + encodeURIComponent(j.job_id), {}, 4000)
+                  .then(applyJob)
+                  .catch(function () {
+                    stopLivePoll(scope);
+                    if (lseq === liveState.seq[scope]) renderLiveBar(bar, storesMap, "PC live search: disconnected", { warn: true });
+                  });
+              }, 1200);
+            } else {
+              stopLivePoll(scope);
+            }
+          }
+          applyJob(job);
+          return job;
+        });
+      }).catch(function (e) {
+        if (!editing || lseq !== liveState.seq[scope]) return null;
+        if (e && e.status === 401) {
+          renderLiveBar(bar, null, "PC live search: key required", { warn: true, needToken: true, onRetry: function () { runLiveQuery(scope, q, withBrowser, bar, onMerged); } });
+        } else {
+          liveState.offlineUntil = Date.now() + 30000;
+          renderLiveBar(bar, null, "PC live search: offline", { warn: true });
+        }
+        return null;
+      });
+    }
     function allProducts() {
       return catalog().catch(function () { return []; }).then(function (products) {
-        var out = [], seen = {};
+        var out = [], byKey = {};
         function push(p) {
-          var key = (p.url || ((p.store || "Save-On-Foods") + "|" + (p.rawName || p.name))).toLowerCase();
-          if (seen[key]) return;
-          seen[key] = true;
+          var key = prodKey(p);
+          if (byKey[key]) return;
+          byKey[key] = out.length;
           out.push(p);
         }
         bookProducts().forEach(push);
         (products || []).forEach(function (p) {
           push(Object.assign({ store: p.store || "Save-On-Foods" }, p));
+        });
+        Object.keys(liveByKey).forEach(function (k) {
+          var lp = liveByKey[k];
+          if (byKey[k] !== undefined) {
+            var old = out[byKey[k]];
+            out[byKey[k]] = Object.assign({}, old, lp, {
+              q: old.q || lp.q,
+              extra: old.extra || lp.extra || "",
+              sib: old.sib || "",
+              fromBook: !!old.fromBook,
+              live: true,
+              cached: !!lp.cached
+            });
+          } else {
+            byKey[k] = out.length;
+            out.push(lp);
+          }
         });
         return out;
       });
@@ -1103,16 +1305,21 @@
         else if (res.fuzzy) say("Closest matches for \u201c" + query + "\u201d. Tap a picture (" + stores.join(", ") + ").", opts.silent);
         else say("Tap a picture (" + (stores.length === 1 ? "from " + stores[0] : stores.join(", ")) + ").", opts.silent);
         found.forEach(function (p, k) {
-          var b = el("button"); b.type = "button";
+          var b = el("button"); b.type = "button"; b.dataset.pkey = prodKey(p);
           var label = (p.store ? p.store + ": " : "") + p.name + (p.price ? " " + money(p.price) : "");
           b.appendChild(picture(p.thumb, "", label)); b.appendChild(el("span", "", label));
-          b.addEventListener("click", function () {
+          if (p.live) b.appendChild(el("small", "live-tag" + (p.cached ? " cached" : ""), p.cached ? "cached" : "live"));
+          b.addEventListener("click", function (ev) {
             Array.prototype.forEach.call(container.children, function (c) { c.classList.remove("sel"); });
-            b.classList.add("sel"); chosen(p);
+            b.classList.add("sel"); chosen(p, ev && ev.isTrusted);
           });
           container.appendChild(b);
-          if (k === 0) b.click();
         });
+        var pickIdx = 0;
+        if (opts.preserveKey) {
+          for (var j = 0; j < found.length; j++) if (prodKey(found[j]) === opts.preserveKey) { pickIdx = j; break; }
+        }
+        if (container.children[pickIdx]) container.children[pickIdx].click();
         return { stale: false, count: found.length, items: found, fuzzy: res.fuzzy };
       }).catch(function (e) { if (!isStale()) say(e.message, opts.silent); return { stale: false, count: 0, items: [], fuzzy: false }; });
     }
@@ -1127,6 +1334,7 @@
       }
       if (p.was && p.price && p.was > p.price) row.was = p.was;
       if (p.note) row.note = p.note;
+      if (p.live) { row.live = true; if (p.seen) row.seen = p.seen; }
       return row;
     }
     function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -1165,7 +1373,7 @@
         else if (product) {
           var row = rowFrom(product);
           item.image = product.image; item.imageStore = product.store || "Save-On-Foods";
-          if (!b) item.row = row;
+          if (!b || product.live) item.row = row;
           if (row.store && (row.product || row.price > 0)) item.pick = makePick(row);
         }
         s.items.push(item);
@@ -1207,7 +1415,14 @@
         var s = state(), i = indexOfName(s.items, name);
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
         if (https(url)) { s.items[i].image = url; s.items[i].imageStore = ""; }
-        else if (product) { s.items[i].image = product.image; s.items[i].imageStore = product.store || "Save-On-Foods"; }
+        else if (product) {
+          s.items[i].image = product.image; s.items[i].imageStore = product.store || "Save-On-Foods";
+          if (product.live) {
+            var row = rowFrom(product);
+            s.items[i].row = row;
+            if (row.store && (row.product || row.price > 0)) s.items[i].pick = makePick(row);
+          }
+        }
         return save(s, "New picture saved.");
       },
       pick: function (name, storeName, which) {          // "Jason's pick": one product per item, everyone sees it
@@ -1246,7 +1461,12 @@
     edit.theme = setTheme;
     edit.clearTicks = clearTicks;
     edit.sort = setSort;
-    edit.signOut = function () { return fb ? fb.A.signOut(fb.auth) : Promise.resolve(); };
+    edit.signOut = function () { stopLivePoll(); return fb ? fb.A.signOut(fb.auth) : Promise.resolve(); };
+    edit.liveSearch = function (q, withBrowser) { return runLiveQuery("add", String(q || "").trim(), !!withBrowser, $("live-status"), function () { runAddSearch(false, undefined, true); }); };
+    edit.refreshOnPc = function (name) {
+      return liveFetch("/refresh-item", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: String(name || "") }) }, 5000);
+    };
+    edit.setLiveToken = function (tok) { store(LIVE_TOKEN_KEY, String(tok || "").trim()); };
     window.buylistEdit = edit;   // every button of the page, for scripts
 
     function editControls(item) {
@@ -1270,27 +1490,47 @@
       pic.addEventListener("click", function () {
         boxEl.textContent = "";
         var q = el("input"); q.type = "text"; q.value = item.name; q.setAttribute("enterkeyhint", "search"); q.autocomplete = "off";
+        var btns = el("div", "btns");
         var find = el("button", "tool", "Find store pictures"); find.type = "button";
+        var findLive = el("button", "tool", "Search stores live"); findLive.type = "button"; findLive.hidden = !LIVE_URL;
+        btns.appendChild(find); btns.appendChild(findLive);
+        var liveBar = el("div", "live-bar"); liveBar.hidden = true; liveBar.setAttribute("aria-live", "polite");
         var grid = el("div", "pick");
         var url = el("input"); url.type = "url"; url.placeholder = "or paste a picture address (https://...)";
-        var chosen = null, picTimer = 0, picSeq = 0;
+        var chosen = null, chosenManual = false, picTimer = 0, picLiveTimer = 0, picSeq = 0;
         var ok = el("button", "tool go", "Use this picture"); ok.type = "button";
-        function runPicSearch(fromAction) {
+        function runPicSearch(fromAction, fromLiveMerge) {
           clearTimeout(picTimer);
           var term = q.value.trim(), seq = ++picSeq;
-          chosen = null;
+          var keepKey = (fromLiveMerge && chosenManual && chosen) ? prodKey(chosen) : "";
+          if (!keepKey) { chosen = null; chosenManual = false; }
           if (!term || (!fromAction && term.length < 2)) { grid.textContent = ""; return; }
-          picker(grid, term, function (p) { if (seq === picSeq) chosen = p; }, { isStale: function () { return seq !== picSeq; }, silent: !fromAction });
+          picker(grid, term, function (p, manual) { if (seq === picSeq) { chosen = p; if (manual) chosenManual = true; } }, { isStale: function () { return seq !== picSeq; }, silent: !fromAction || fromLiveMerge, preserveKey: keepKey });
         }
         find.addEventListener("click", function () { runPicSearch(true); });
-        q.addEventListener("input", function () {
-          chosen = null; grid.textContent = ""; clearTimeout(picTimer);
-          if (q.value.trim().length >= 2) picTimer = setTimeout(function () { runPicSearch(false); }, 150);
-          else picSeq++;
+        findLive.addEventListener("click", function () {
+          var term = q.value.trim();
+          if (term.length < 2) return;
+          runPicSearch(true);
+          runLiveQuery("pic", term, true, liveBar, function () { runPicSearch(false, true); });
         });
-        q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); runPicSearch(true); } });
-        ok.addEventListener("click", function () { edit.setPicture(item.name, chosen, url.value.trim()).catch(function (e) { say(e.message); }); });
-        boxEl.appendChild(q); boxEl.appendChild(find); boxEl.appendChild(grid); boxEl.appendChild(url); boxEl.appendChild(ok);
+        q.addEventListener("input", function () {
+          chosen = null; chosenManual = false; grid.textContent = ""; clearTimeout(picTimer); clearTimeout(picLiveTimer); stopLivePoll("pic");
+          var term = q.value.trim();
+          if (term.length >= 2) {
+            picTimer = setTimeout(function () { runPicSearch(false); }, 150);
+            if (LIVE_URL) picLiveTimer = setTimeout(function () { runLiveQuery("pic", term, false, liveBar, function () { runPicSearch(false, true); }); }, 650);
+          } else { picSeq++; liveBar.hidden = true; }
+        });
+        q.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            runPicSearch(true);
+            if (LIVE_URL && q.value.trim().length >= 2) runLiveQuery("pic", q.value.trim(), true, liveBar, function () { runPicSearch(false, true); });
+          }
+        });
+        ok.addEventListener("click", function () { stopLivePoll("pic"); edit.setPicture(item.name, chosen, url.value.trim()).catch(function (e) { say(e.message); }); });
+        boxEl.appendChild(q); boxEl.appendChild(btns); boxEl.appendChild(liveBar); boxEl.appendChild(grid); boxEl.appendChild(url); boxEl.appendChild(ok);
         runPicSearch(true);
       });
       bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(keep); bar.appendChild(rm);
@@ -1315,34 +1555,49 @@
       hiddenPanel("removed", (remote && remote.removed) || [], "Removed (tap to bring back)", edit.restore);
     }
 
-    var addChoice = null, addTimer = 0, addSeq = 0;
-    function runAddSearch(fromAction, doneMsg) {
+    var addChoice = null, addManual = false, addTimer = 0, addLiveTimer = 0, addSeq = 0;
+    function runAddSearch(fromAction, doneMsg, fromLiveMerge) {
       clearTimeout(addTimer);
       var q = $("add-name").value.trim(), seq = ++addSeq;
-      addChoice = null;
+      var keepKey = (fromLiveMerge && addManual && addChoice) ? prodKey(addChoice) : "";
+      if (!keepKey) { addChoice = null; addManual = false; }
       if (!q || (!fromAction && q.length < 2)) {
         $("add-pick").textContent = "";
         if (fromAction) say("Type a name first."); else $("edit-msg").textContent = "";
         return Promise.resolve({ stale: false, count: 0, items: [], fuzzy: false });
       }
-      return picker($("add-pick"), q, function (p) { if (seq === addSeq) addChoice = p; }, {
+      return picker($("add-pick"), q, function (p, manual) { if (seq === addSeq) { addChoice = p; if (manual) addManual = true; } }, {
         isStale: function () { return seq !== addSeq; },
-        silent: !fromAction,
-        doneMsg: doneMsg
+        silent: !fromAction || !!fromLiveMerge,
+        doneMsg: doneMsg,
+        preserveKey: keepKey
       });
     }
     $("add-find").addEventListener("click", function () { runAddSearch(true); });
-    $("add-name").addEventListener("input", function () {
-      addChoice = null; $("add-pick").textContent = ""; clearTimeout(addTimer);
+    if ($("add-live")) $("add-live").addEventListener("click", function () {
       var q = $("add-name").value.trim();
-      if (q.length >= 2) addTimer = setTimeout(function () { runAddSearch(false); }, 150);
-      else { addSeq++; $("edit-msg").textContent = ""; }
+      if (q.length < 2) { say("Type a name first."); return; }
+      runAddSearch(true);
+      runLiveQuery("add", q, true, $("live-status"), function () { runAddSearch(false, undefined, true); });
+    });
+    $("add-name").addEventListener("input", function () {
+      addChoice = null; addManual = false; $("add-pick").textContent = ""; clearTimeout(addTimer); clearTimeout(addLiveTimer); stopLivePoll("add");
+      var q = $("add-name").value.trim();
+      if (q.length >= 2) {
+        addTimer = setTimeout(function () { runAddSearch(false); }, 150);
+        if (LIVE_URL) addLiveTimer = setTimeout(function () { runLiveQuery("add", q, false, $("live-status"), function () { runAddSearch(false, undefined, true); }); }, 650);
+      } else { addSeq++; $("edit-msg").textContent = ""; if ($("live-status")) $("live-status").hidden = true; }
     });
     $("add-name").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); runAddSearch(true, "Pick a picture below, then tap Add to the list."); }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var q = $("add-name").value.trim();
+        runAddSearch(true, "Pick a picture below, then tap Add to the list.");
+        if (LIVE_URL && q.length >= 2) runLiveQuery("add", q, true, $("live-status"), function () { runAddSearch(false, undefined, true); });
+      }
     });
     $("addform").addEventListener("submit", function (e) {
-      e.preventDefault(); clearTimeout(addTimer);
+      e.preventDefault(); clearTimeout(addTimer); clearTimeout(addLiveTimer); stopLivePoll("add");
       var name = $("add-name").value.trim(), vi = $("add-vi").value, url = $("add-url").value.trim();
       if (!name) { say("a name is needed"); return; }
       var ready = (https(url) || addChoice) ? Promise.resolve(addChoice) : allProducts().then(function (products) {
@@ -1352,7 +1607,7 @@
       ready.then(function (choice) {
         return edit.add(name, vi, choice, url);
       }).then(function () {
-        addSeq++; $("addform").reset(); $("add-pick").textContent = ""; addChoice = null;
+        addSeq++; $("addform").reset(); $("add-pick").textContent = ""; if ($("live-status")) $("live-status").hidden = true; addChoice = null; addManual = false;
       }).catch(function (err) { say(err.message); });
     });
 

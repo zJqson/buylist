@@ -9,5 +9,6 @@ window.BUYLIST_CONFIG = {
     storageBucket: "buylist-647f9.firebasestorage.app",
     messagingSenderId: "891919089477",
     appId: "1:891919089477:web:1264f5c61a2f5db543082c"
-  }
+  },
+  liveSearchUrl: "https://win11.tail088214.ts.net:7445"
 };
