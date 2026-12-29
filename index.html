@@ -232,9 +232,9 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261228b"></script>
-  <script src="videos.js?v=20261228b"></script>
-  <script src="config.js?v=20261228b"></script>
+  <script src="data.js?v=20261229a"></script>
+  <script src="videos.js?v=20261229a"></script>
+  <script src="config.js?v=20261229a"></script>
   <script>
   (function () {
     "use strict";
@@ -352,10 +352,17 @@
     }
     var shown = {};                          // item name -> the row its big view shows (kept when the list is drawn again)
     function rowKey(r) { return r ? r.store + "|" + (r.url || r.product || r.none || r.img || "") : ""; }
+    function canPick(r) { return !!r && !r.photo && (!r.none || !!r.product); }
+    function makePick(row) {
+      var p = { store: row.store || "", product: row.product || "", size: row.size || "", price: row.price || 0, url: row.url || "", img: row.img || "",
+                at: new Date().toLocaleDateString("en-CA") };
+      if (row.per) { p.per = row.per; p.unit = row.unit || ""; }
+      return p;
+    }
     function rowFor(pick, prices) {          // today's price row of a saved pick
-      var mine = prices.filter(function (r) { return !r.none && r.store === pick.store; });
+      var mine = prices.filter(function (r) { return canPick(r) && r.store === pick.store; });
       return mine.filter(function (r) { return pick.url && r.url === pick.url; })[0] ||
-             mine.filter(function (r) { return r.product === pick.product; })[0] || null;
+             mine.filter(function (r) { return r.product && r.product === pick.product; })[0] || null;
     }
     function startRow(v, chosen) {           // what the big view shows before anyone taps
       if (chosen) return chosen;
@@ -430,7 +437,7 @@
             (row.gone ? " \u00b7 not in the newest prices" : "") : "";
           if (text) now.appendChild(el("div", "now-prod", text));
           var btns = el("div", "now-btns");
-          if (editing && !row.none && !row.photo && (!row.gone || on)) btns.appendChild(pickButton(v.name, row, on, false));   // a vanished pick can be undone
+          if (editing && (canPick(row) || on) && (!row.gone || on)) btns.appendChild(pickButton(v.name, row, on, false));   // a vanished pick can be undone
           if (https(row.url)) {
             var go = link(row.url, "Store page \u2197", "golink"); go.setAttribute("aria-label", "Open at " + row.store); btns.appendChild(go);
           }
@@ -516,8 +523,15 @@
         left.appendChild(el("div", "store", p.store));   // every row: in the scroll box the first one may be out of view
         if (on) left.appendChild(el("span", "badge", "\u2605 Jason's pick"));
         if (p.none) {
-          left.appendChild(el("div", "prod", p.none));
-          li.appendChild(left); li.appendChild(el("span"));
+          left.appendChild(el("div", "prod", (p.product && p.none.indexOf(p.product) < 0 ? p.product + " \u00b7 " : "") + p.none));
+          if (editing && canPick(p)) {
+            var pRight = el("div", "price");
+            pRight.appendChild(el("span", "per", "no price online"));
+            pRight.appendChild(pickButton(name, p, on, true));
+            li.appendChild(left); li.appendChild(pRight);
+          } else {
+            li.appendChild(left); li.appendChild(el("span"));
+          }
         } else {
           var label = p.product + (p.size ? " \u00b7 " + nb(p.size) : "") + (p.note ? " \u00b7 " + p.note : "") + (p.seen && p.seen !== data.seen ? " \u00b7 price from " + p.seen : "");
           left.appendChild(el("div", "prod", label));
@@ -560,12 +574,13 @@
       info.appendChild(el("span", "en", v.name));
       if (v.vi) { var vi = el("span", "vi", v.vi); vi.lang = "vi"; info.appendChild(vi); }
       var cost = el("span", "cost" + (chosen ? " picked" : ""));
-      if (row && row.price) { cost.appendChild(el("b", "", (chosen ? "\u2605 " : "") + money(row.price))); cost.appendChild(el("small", "", row.store)); }
+      if (row && row.price > 0) { cost.appendChild(el("b", "", (chosen ? "\u2605 " : "") + money(row.price))); cost.appendChild(el("small", "", row.store)); }
+      else if (chosen) { cost.appendChild(el("b", "", "\u2605 " + (chosen.store || "Picked"))); cost.appendChild(el("small", "", "no price online")); }
       else cost.appendChild(el("small", "", "no price yet"));
       info.appendChild(cost);
       open.appendChild(pic); open.appendChild(info);
       open.setAttribute("aria-label", v.name + (v.vi ? ", " + v.vi : "") +
-        (row && row.price ? (chosen ? ". Jason's pick: " : ". Best value: ") + row.store + " " + money(row.price) : "") + ". Open");
+        (row && row.price > 0 ? (chosen ? ". Jason's pick: " : ". Best value: ") + row.store + " " + money(row.price) : (chosen ? ". Jason's pick: " + chosen.store + ", no price online" : "")) + ". Open");
       open.addEventListener("click", function () { openItem(v.name); });
       var tickb = el("button", "tickbtn"); tickb.type = "button"; tickb.setAttribute("aria-label", "Tick " + v.name);
       tickb.appendChild(tickMark());
@@ -616,7 +631,7 @@
       var best = cheapest(prices), low = lowestPrice(prices);
       var stores = function (found) { return found.map(function (p) { return p.store; }).filter(function (n, k, all) { return all.indexOf(n) === k; }).join(" / "); };
       if (chosen) {
-        var mine = el("p", "chosen", "\u2605 Jason ch\u1ecdn: " + chosen.store + (chosen.price ? " " + money(chosen.price) : "") + (chosen.size ? " \u00b7 " + nb(chosen.size) : ""));
+        var mine = el("p", "chosen", "\u2605 Jason ch\u1ecdn: " + chosen.store + (chosen.price > 0 ? " " + money(chosen.price) : " \u00b7 no price online") + (chosen.size ? " \u00b7 " + nb(chosen.size) : ""));
         tappable(mine, function () { go(chosen, true); });
         box.appendChild(mine);
       }
@@ -745,7 +760,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261228b"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261229a"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -932,7 +947,7 @@
       }).catch(function (e) { if (!isStale()) say(e.message, opts.silent); return { stale: false, count: 0, items: [], fuzzy: false }; });
     }
     function rowFrom(p) {
-      if (p.none && !p.price) return { store: p.store || "Save-On-Foods", none: p.none, img: p.thumb, url: p.url };
+      if (p.none && !p.price) return { store: p.store || "Save-On-Foods", product: p.rawName || "", size: p.size || "", none: p.none, img: p.thumb, url: p.url };
       var row = { store: p.store || "Save-On-Foods", product: (p.rawName || p.name).replace(" - ", " "), price: p.price, img: p.thumb, url: p.url };
       if (p.size) row.size = p.size;
       if (p.per && p.unit) { row.per = p.per; row.unit = p.unit; }
@@ -977,7 +992,12 @@
         var b = book(name);
         var item = { name: name, vi: String(vi || "").trim(), book: b ? b.name : "", image: "", imageStore: "", added: new Date().toLocaleDateString("en-CA") };
         if (https(url)) item.image = url;
-        else if (product) { item.image = product.image; item.imageStore = product.store || "Save-On-Foods"; if (!b) item.row = rowFrom(product); }
+        else if (product) {
+          var row = rowFrom(product);
+          item.image = product.image; item.imageStore = product.store || "Save-On-Foods";
+          if (!b) item.row = row;
+          if (row.store && (row.product || row.price > 0)) item.pick = makePick(row);
+        }
         s.items.push(item);
         return save(s, name + " added.");
       },
@@ -1025,13 +1045,10 @@
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
         var want = String(storeName || "").toLowerCase();
         var row = (view(s.items[i]).prices || []).filter(function (r) {
-          return !r.none && r.store.toLowerCase() === want && (!which || r.url === which || r.product === which);
+          return canPick(r) && r.store.toLowerCase() === want && (!which || r.url === which || r.product === which);
         })[0];
         if (!row) return Promise.reject(new Error("no " + storeName + " product for " + name));
-        var p = { store: row.store, product: row.product || "", size: row.size || "", price: row.price || 0, url: row.url || "", img: row.img || "",
-                  at: new Date().toLocaleDateString("en-CA") };
-        if (row.per) { p.per = row.per; p.unit = row.unit || ""; }
-        s.items[i].pick = p;
+        s.items[i].pick = makePick(row);
         shown[s.items[i].name] = rowKey(row);
         return save(s, s.items[i].name + ": your pick is " + row.store + ". Everyone sees it.");
       },
