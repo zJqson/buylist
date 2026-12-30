@@ -36,7 +36,7 @@
     button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
     button.danger { color: var(--danger); }
     button.link { background: none; border: 0; padding: 6px 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
-    input[type="text"], input[type="url"] { width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+    input[type="text"], input[type="url"], input[type="search"] { width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
     .seen { margin: 10px 0 8px; font-size: .85rem; color: var(--muted); }
     .sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: .9rem; color: var(--muted); }
     .sort button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; touch-action: manipulation; }
@@ -235,7 +235,7 @@
       <input type="url" id="add-url" placeholder="or paste a picture address (https://...)">
       <div class="btns">
         <button type="button" class="tool" id="manual-toggle">Manual price / shop</button>
-        <button type="button" class="tool" id="shops-toggle">Shops (18+)</button>
+        <button type="button" class="tool" id="shops-toggle">Shops (47)</button>
       </div>
       <div class="subpanel" id="manual-box" hidden>
         <strong>Optional: pick a shop &amp; manual price</strong>
@@ -249,15 +249,17 @@
         <button type="button" class="link" id="manual-clear">Clear manual price</button>
       </div>
       <div class="subpanel" id="shops-panel" hidden>
-        <div class="shop-top"><strong>Vancouver shops &amp; custom stores</strong><span class="shop-badge" id="shops-sync">local list</span></div>
+        <div class="shop-top"><strong>Burnaby / Vancouver shops &amp; custom stores</strong><span class="shop-badge" id="shops-sync">local list</span></div>
         <div class="btns" id="shops-extra-btns">
           <button type="button" class="tool" id="bb-live" hidden>Check Best Buy CA</button>
         </div>
+        <input type="search" id="shop-filter" placeholder="Filter shops (name, area, category)..." maxlength="60" autocomplete="off" aria-label="Filter shops">
         <div class="shop-cats" id="shops-cats" role="group" aria-label="Filter shops by category"></div>
+        <div class="shop-meta" id="shops-count"></div>
         <div class="shop-list" id="shops-list"></div>
         <div class="subpanel" id="shop-add-box">
           <strong id="shop-form-title">Add custom shop</strong>
-          <input type="text" id="shop-name" placeholder="Shop name (e.g. Home Hardware)" maxlength="60" autocomplete="off">
+          <input type="text" id="shop-name" placeholder="Shop name (e.g. Local Bakery)" maxlength="60" autocomplete="off">
           <input type="url" id="shop-url" placeholder="Search URL with {q} (https://...{q})">
           <div class="grid2">
             <select id="shop-cat" aria-label="Category">
@@ -266,10 +268,16 @@
               <option value="electronics">Electronics</option>
               <option value="hardware">Hardware</option>
               <option value="paint">Paint</option>
+              <option value="auto">Auto</option>
               <option value="pharmacy">Pharmacy</option>
               <option value="home">Home</option>
               <option value="office">Office</option>
               <option value="variety">Variety</option>
+              <option value="outdoors">Outdoors</option>
+              <option value="clothing">Clothing</option>
+              <option value="craft">Craft</option>
+              <option value="books">Books</option>
+              <option value="pets">Pets</option>
             </select>
             <input type="text" id="shop-loc" placeholder="Area (Burnaby)" maxlength="80" autocomplete="off">
           </div>
@@ -307,10 +315,10 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261230a"></script>
-  <script src="videos.js?v=20261230a"></script>
-  <script src="shops.js?v=20261230a"></script>
-  <script src="config.js?v=20261230a"></script>
+  <script src="data.js?v=20261230b"></script>
+  <script src="videos.js?v=20261230b"></script>
+  <script src="shops.js?v=20261230b"></script>
+  <script src="config.js?v=20261230b"></script>
   <script>
   (function () {
     "use strict";
@@ -858,7 +866,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261230a"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261230b"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -896,9 +904,9 @@
       return out;
     }
     var liveByKey = {}, liveState = { offlineUntil: 0, pollTimers: {}, seq: { add: 0, pic: 0 } };
-    var liveShops = null, shopCat = "all", shopEditId = null, shopsLoaded = false;
-    var SHOP_CATS = [["all", "All"], ["grocery", "Grocery"], ["electronics", "Electronics"], ["hardware", "Hardware"], ["paint", "Paint"], ["other", "Other"], ["custom", "Custom"]];
-    var SHOP_CAT_OTHER = { pharmacy: 1, home: 1, office: 1, variety: 1, general: 1 };
+    var liveShops = null, shopCat = "all", shopFilter = "", shopEditId = null, shopsLoaded = false;
+    var SHOP_CATS = [["all", "All"], ["grocery", "Grocery"], ["electronics", "Electronics"], ["hardware", "Hardware"], ["paint", "Paint"], ["auto", "Auto"], ["home", "Home"], ["pharmacy", "Pharmacy"], ["other", "Other"], ["custom", "Custom"]];
+    var SHOP_CAT_OTHER = { office: 1, variety: 1, general: 1, outdoors: 1, clothing: 1, craft: 1, books: 1, pets: 1 };
     function shopSlug(v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "shop"; }
     function shopDomain(u) {
       try { var h = new URL(String(u || "").replace(/\{q\}/g, "test")).hostname.toLowerCase(); return h.indexOf("www.") === 0 ? h.slice(4) : h; } catch (e) { return ""; }
@@ -906,7 +914,12 @@
     function shopSearchUrl(shop, query) {
       var tmpl = String((shop && shop.search_url) || "").trim();
       if (!tmpl || !https(tmpl.replace(/\{q\}/g, "test"))) return "";
-      if (tmpl.indexOf("{q}") >= 0) return tmpl.replace(/\{q\}/g, encodeURIComponent(String(query || "").trim()).replace(/%20/g, "+"));
+      if (tmpl.indexOf("{q}") >= 0) {
+        var pos = tmpl.indexOf("{q}"), qm = tmpl.indexOf("?"), hm = tmpl.indexOf("#");
+        var inQuery = (qm >= 0 && pos > qm) && (hm < 0 || pos < hm);
+        var enc = encodeURIComponent(String(query || "").trim());
+        return tmpl.replace(/\{q\}/g, inQuery ? enc.replace(/%20/g, "+") : enc);
+      }
       return tmpl;
     }
     function allShops() {
@@ -953,13 +966,17 @@
       if (remote && Array.isArray(remote.shops)) remote.shops.forEach(function (s) { apply(s, true); });
       return out;
     }
-    function filteredShops(category) {
+    function filteredShops(category, filterText) {
       var cat = String(category || "all").toLowerCase();
+      var needle = String(filterText || "").trim().toLowerCase();
       return allShops().filter(function (s) {
-        if (cat === "all") return true;
-        if (cat === "custom") return !s.builtin;
-        if (cat === "other") return !!SHOP_CAT_OTHER[s.category] || ["grocery", "electronics", "hardware", "paint"].indexOf(s.category) < 0;
-        return s.category === cat;
+        if (cat === "custom" && s.builtin) return false;
+        else if (cat === "other") {
+          if (!SHOP_CAT_OTHER[s.category] && ["grocery", "electronics", "hardware", "paint", "auto", "home", "pharmacy"].indexOf(s.category) >= 0) return false;
+        } else if (cat !== "all" && cat !== "custom" && s.category !== cat) return false;
+        if (!needle) return true;
+        var hay = [s.name, s.domain, s.category, s.location, s.note].join(" ").toLowerCase();
+        return hay.indexOf(needle) >= 0;
       });
     }
     function loadLiveShops() {
@@ -999,9 +1016,10 @@
       });
       var q = ($("add-name") && $("add-name").value.trim()) || "";
       listEl.textContent = "";
-      var shownShops = filteredShops(shopCat);
+      var shownShops = filteredShops(shopCat, shopFilter);
+      if ($("shops-count")) $("shops-count").textContent = "Showing " + shownShops.length + " of " + shops.length + " shops";
       if (!shownShops.length) {
-        listEl.appendChild(el("p", "msg", "No shops in this category yet."));
+        listEl.appendChild(el("p", "msg", shopFilter ? "No shops match \u201c" + shopFilter + "\u201d." : "No shops in this category yet."));
         return;
       }
       shownShops.forEach(function (s) {
@@ -1967,6 +1985,10 @@
     if ($("shops-toggle")) $("shops-toggle").addEventListener("click", function () {
       var panel = $("shops-panel"); panel.hidden = !panel.hidden;
       if (!panel.hidden) { renderShopsUI(); if (!shopsLoaded) loadLiveShops(); }
+    });
+    if ($("shop-filter")) $("shop-filter").addEventListener("input", function () {
+      shopFilter = $("shop-filter").value;
+      renderShopsUI();
     });
     if ($("bb-live")) $("bb-live").addEventListener("click", function () {
       var q = $("add-name").value.trim();
