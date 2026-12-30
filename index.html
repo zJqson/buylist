@@ -57,6 +57,27 @@
     .live-chip.warn { border-color: var(--danger); color: var(--danger); }
     .live-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 5px; background: var(--accent); color: var(--accent-text); font-size: .64rem; font-weight: 700; vertical-align: middle; }
     .live-tag.cached { background: var(--border); color: var(--text); }
+    .subpanel { border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .subpanel[hidden] { display: none; }
+    .shop-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+    .shop-cats button { min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: .78rem; font-weight: 600; cursor: pointer; }
+    .shop-cats button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .shop-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+    .shop-row { border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); padding: 7px 9px; display: flex; flex-direction: column; gap: 4px; }
+    .shop-row.off { opacity: .55; }
+    .shop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .shop-top strong { font-size: .9rem; }
+    .shop-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); font-size: .68rem; font-weight: 700; color: var(--muted); }
+    .shop-badge.api { border-color: var(--border-on); color: var(--accent); }
+    .shop-meta { font-size: .76rem; color: var(--muted); overflow-wrap: anywhere; }
+    .shop-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .shop-acts a, .shop-acts button { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: .78rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+    .shop-acts button.danger { color: var(--danger); }
+    select, input[type="number"] { width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .grid2 > * { min-width: 0; }
+    .edits { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+    .edits button.tool { flex: 1 1 62px; min-width: 0; min-height: 40px; padding: 0 6px; font-size: .86rem; line-height: 1.15; }
     ul.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
     .tile { position: relative; display: flex; min-width: 0; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
     .tile.on { border-color: var(--border-on); background: var(--checked); }
@@ -101,8 +122,6 @@
     button.pickbtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
     ul.rows button.pickbtn { min-width: 44px; min-height: 40px; padding: 0; font-size: 1.25rem; margin-top: 4px; }
     .badge { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: .72rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
-    .edits { display: flex; gap: 6px; padding: 0 12px 8px; }
-    .edits button.tool { flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 5px; font-size: .92rem; line-height: 1.15; }
     .editbox { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
     .chosen { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--accent); font-weight: 800; }
     .best { margin: 0 12px 6px; padding: 8px 10px; border-radius: 12px; background: var(--best); font-size: .95rem; font-weight: 600; }
@@ -214,6 +233,54 @@
       <div class="live-bar" id="live-status" aria-live="polite" hidden></div>
       <div class="pick" id="add-pick"></div>
       <input type="url" id="add-url" placeholder="or paste a picture address (https://...)">
+      <div class="btns">
+        <button type="button" class="tool" id="manual-toggle">Manual price / shop</button>
+        <button type="button" class="tool" id="shops-toggle">Shops (18+)</button>
+      </div>
+      <div class="subpanel" id="manual-box" hidden>
+        <strong>Optional: pick a shop &amp; manual price</strong>
+        <select id="manual-store" aria-label="Shop"></select>
+        <input type="text" id="manual-product" placeholder="Product title (optional)" maxlength="120" autocomplete="off">
+        <div class="grid2">
+          <input type="number" id="manual-price" placeholder="Price CAD" min="0" step="0.01" inputmode="decimal">
+          <input type="text" id="manual-size" placeholder="Size (e.g. 1 L)" maxlength="40" autocomplete="off">
+        </div>
+        <input type="url" id="manual-url" placeholder="Store product link (https://...)">
+        <button type="button" class="link" id="manual-clear">Clear manual price</button>
+      </div>
+      <div class="subpanel" id="shops-panel" hidden>
+        <div class="shop-top"><strong>Vancouver shops &amp; custom stores</strong><span class="shop-badge" id="shops-sync">local list</span></div>
+        <div class="btns" id="shops-extra-btns">
+          <button type="button" class="tool" id="bb-live" hidden>Check Best Buy CA</button>
+        </div>
+        <div class="shop-cats" id="shops-cats" role="group" aria-label="Filter shops by category"></div>
+        <div class="shop-list" id="shops-list"></div>
+        <div class="subpanel" id="shop-add-box">
+          <strong id="shop-form-title">Add custom shop</strong>
+          <input type="text" id="shop-name" placeholder="Shop name (e.g. Home Hardware)" maxlength="60" autocomplete="off">
+          <input type="url" id="shop-url" placeholder="Search URL with {q} (https://...{q})">
+          <div class="grid2">
+            <select id="shop-cat" aria-label="Category">
+              <option value="general">General</option>
+              <option value="grocery">Grocery</option>
+              <option value="electronics">Electronics</option>
+              <option value="hardware">Hardware</option>
+              <option value="paint">Paint</option>
+              <option value="pharmacy">Pharmacy</option>
+              <option value="home">Home</option>
+              <option value="office">Office</option>
+              <option value="variety">Variety</option>
+            </select>
+            <input type="text" id="shop-loc" placeholder="Area (Burnaby)" maxlength="80" autocomplete="off">
+          </div>
+          <input type="text" id="shop-note" placeholder="Note (optional)" maxlength="160" autocomplete="off">
+          <div class="btns">
+            <button type="button" class="tool go" id="shop-save">Add shop</button>
+            <button type="button" class="tool" id="shop-cancel" hidden>Cancel</button>
+          </div>
+          <p class="msg" id="shop-msg" role="status"></p>
+        </div>
+      </div>
       <div class="btns"><button type="submit" class="tool go">Add to the list</button><button type="button" class="tool" id="signout">Sign out</button></div>
       <p class="msg" id="edit-msg" role="status"></p>
     </form>
@@ -240,9 +307,10 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="data.js?v=20261229f"></script>
-  <script src="videos.js?v=20261229f"></script>
-  <script src="config.js?v=20261229f"></script>
+  <script src="data.js?v=20261230a"></script>
+  <script src="videos.js?v=20261230a"></script>
+  <script src="shops.js?v=20261230a"></script>
+  <script src="config.js?v=20261230a"></script>
   <script>
   (function () {
     "use strict";
@@ -266,6 +334,7 @@
           items: doc.items,
           removed: Array.isArray(doc.removed) ? doc.removed : [],
           archived: Array.isArray(doc.archived) ? doc.archived : [],
+          shops: Array.isArray(doc.shops) ? doc.shops : [],
           log: Array.isArray(doc.log) ? doc.log : []
         }));
       } catch (e) {}
@@ -339,17 +408,20 @@
       var b = book(it.book || it.name);
       var image = it.image || (b && b.image) || "";
       var prices = b ? b.prices.slice() : (it.row ? [it.row] : []);
-      if (b && it.row && it.row.live) {
+      function mergeRow(row) {
+        if (!row || !row.store) return;
         var matched = false;
         prices = prices.map(function (r) {
-          if (r.store === it.row.store && ((it.row.url && r.url === it.row.url) || (it.row.product && r.product === it.row.product))) {
+          if (r.store === row.store && ((row.url && r.url === row.url) || (row.product && r.product === row.product))) {
             matched = true;
-            return it.row;
+            return row;
           }
           return r;
         });
-        if (!matched) prices.unshift(it.row);
+        if (!matched) prices.unshift(row);
       }
+      if (b && it.row && (it.row.live || it.row.note === "manual price")) mergeRow(it.row);
+      if (Array.isArray(it.extraRows)) it.extraRows.forEach(mergeRow);
       return {
         name: it.name, vi: it.vi || "", image: image, imageStore: it.imageStore || (b && b.imageStore) || "",
         own: !!it.image && (!b || it.image !== b.image), pick: it.pick || null,
@@ -754,7 +826,9 @@
         (data.stores ? "Prices from: " + data.stores + "." : "");
       $("addform").hidden = !editing;
       if ($("add-live")) $("add-live").hidden = !(editing && LIVE_URL);
+      if ($("bb-live")) $("bb-live").hidden = !(editing && LIVE_URL);
       if (!editing) { stopLivePoll(); clearTimeout(addLiveTimer); }
+      else { renderShopsUI(); }
       renderHidden();
       if (remoteReady && openName !== null && !showDetail(keep) && (remote || !cfg.firebase)) closeItem();
     }
@@ -784,7 +858,7 @@
     function catalog() {
       if (window.BUYLIST_CATALOG) return Promise.resolve(window.BUYLIST_CATALOG);
       if (!catalogLoading) catalogLoading = new Promise(function (ok, fail) {
-        var s = el("script"); s.src = "catalog.js?v=20261229f"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
+        var s = el("script"); s.src = "catalog.js?v=20261230a"; s.onload = function () { ok(window.BUYLIST_CATALOG || []); };
         s.onerror = function () { catalogLoading = null; fail(new Error("the picture list did not load")); };
         document.head.appendChild(s);
       });
@@ -822,6 +896,173 @@
       return out;
     }
     var liveByKey = {}, liveState = { offlineUntil: 0, pollTimers: {}, seq: { add: 0, pic: 0 } };
+    var liveShops = null, shopCat = "all", shopEditId = null, shopsLoaded = false;
+    var SHOP_CATS = [["all", "All"], ["grocery", "Grocery"], ["electronics", "Electronics"], ["hardware", "Hardware"], ["paint", "Paint"], ["other", "Other"], ["custom", "Custom"]];
+    var SHOP_CAT_OTHER = { pharmacy: 1, home: 1, office: 1, variety: 1, general: 1 };
+    function shopSlug(v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "shop"; }
+    function shopDomain(u) {
+      try { var h = new URL(String(u || "").replace(/\{q\}/g, "test")).hostname.toLowerCase(); return h.indexOf("www.") === 0 ? h.slice(4) : h; } catch (e) { return ""; }
+    }
+    function shopSearchUrl(shop, query) {
+      var tmpl = String((shop && shop.search_url) || "").trim();
+      if (!tmpl || !https(tmpl.replace(/\{q\}/g, "test"))) return "";
+      if (tmpl.indexOf("{q}") >= 0) return tmpl.replace(/\{q\}/g, encodeURIComponent(String(query || "").trim()).replace(/%20/g, "+"));
+      return tmpl;
+    }
+    function allShops() {
+      var base = Array.isArray(window.BUYLIST_SHOPS) ? window.BUYLIST_SHOPS : [];
+      var out = [], byId = {}, byName = {};
+      function apply(raw, fromRemote) {
+        if (!raw || !raw.name) return;
+        var nm = String(raw.name).trim();
+        if (!nm) return;
+        var id = raw.id ? shopSlug(raw.id) : shopSlug(nm);
+        var cur = byId[id] || byName[nm.toLowerCase()];
+        if (cur) {
+          if (raw.deleted) {
+            out = out.filter(function (x) { return x.id !== cur.id; });
+            delete byId[cur.id]; delete byName[cur.name.toLowerCase()];
+            return;
+          }
+          if (raw.name) { delete byName[cur.name.toLowerCase()]; cur.name = nm; byName[nm.toLowerCase()] = cur; }
+          if (raw.search_url !== undefined) cur.search_url = String(raw.search_url || "");
+          if (raw.domain !== undefined && raw.domain) cur.domain = String(raw.domain);
+          if (raw.category !== undefined && raw.category) cur.category = String(raw.category).toLowerCase();
+          if (raw.location !== undefined) cur.location = String(raw.location || "");
+          if (raw.note !== undefined) cur.note = String(raw.note || "");
+          if (raw.mode === "api" || raw.mode === "browser" || raw.mode === "link") cur.mode = raw.mode;
+          if (raw.enabled !== undefined) cur.enabled = !!raw.enabled;
+          return;
+        }
+        if (raw.deleted) return;
+        var s = {
+          id: id, name: nm,
+          domain: String(raw.domain || shopDomain(raw.search_url || "")).toLowerCase(),
+          category: String(raw.category || "general").toLowerCase(),
+          mode: (raw.mode === "api" || raw.mode === "browser") && !fromRemote ? raw.mode : "link",
+          search_url: String(raw.search_url || ""),
+          location: String(raw.location || ""),
+          note: String(raw.note || ""),
+          enabled: raw.enabled === undefined ? true : !!raw.enabled,
+          builtin: !!raw.builtin && !fromRemote
+        };
+        byId[s.id] = s; byName[s.name.toLowerCase()] = s; out.push(s);
+      }
+      base.forEach(function (s) { apply(s, false); });
+      if (Array.isArray(liveShops)) liveShops.forEach(function (s) { apply(s, false); });
+      if (remote && Array.isArray(remote.shops)) remote.shops.forEach(function (s) { apply(s, true); });
+      return out;
+    }
+    function filteredShops(category) {
+      var cat = String(category || "all").toLowerCase();
+      return allShops().filter(function (s) {
+        if (cat === "all") return true;
+        if (cat === "custom") return !s.builtin;
+        if (cat === "other") return !!SHOP_CAT_OTHER[s.category] || ["grocery", "electronics", "hardware", "paint"].indexOf(s.category) < 0;
+        return s.category === cat;
+      });
+    }
+    function loadLiveShops() {
+      if (!editing || !LIVE_URL || !window.fetch) return Promise.resolve(null);
+      return liveFetch("/shops", {}, 2500).then(function (res) {
+        if (res && Array.isArray(res.shops)) {
+          liveShops = res.shops; shopsLoaded = true;
+          renderShopsUI();
+        }
+        return liveShops;
+      }).catch(function () { return null; });
+    }
+    function populateStoreSelect(sel, chosenName) {
+      if (!sel) return;
+      var cur = chosenName !== undefined ? chosenName : sel.value;
+      sel.textContent = "";
+      var ph = el("option", "", "Choose a shop..."); ph.value = ""; sel.appendChild(ph);
+      allShops().filter(function (s) { return s.enabled !== false; }).forEach(function (s) {
+        var o = el("option", "", s.name + (s.mode === "link" ? " (link/manual)" : "")); o.value = s.name;
+        if (s.name === cur) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+    function renderShopsUI() {
+      var listEl = $("shops-list"), catsEl = $("shops-cats"), syncEl = $("shops-sync"), tog = $("shops-toggle");
+      var shops = allShops();
+      if (tog) tog.textContent = "Shops (" + shops.filter(function (s) { return s.enabled !== false; }).length + ")";
+      populateStoreSelect($("manual-store"));
+      if (!listEl || !catsEl) return;
+      if (syncEl) syncEl.textContent = liveShops ? "PC config.ini + Firestore" : (LIVE_URL ? "Firestore + offline list" : "Firestore + static list");
+      catsEl.textContent = "";
+      SHOP_CATS.forEach(function (c) {
+        var b = el("button", "", c[1]); b.type = "button"; b.dataset.cat = c[0];
+        b.setAttribute("aria-pressed", String(c[0] === shopCat));
+        b.addEventListener("click", function () { shopCat = c[0]; renderShopsUI(); });
+        catsEl.appendChild(b);
+      });
+      var q = ($("add-name") && $("add-name").value.trim()) || "";
+      listEl.textContent = "";
+      var shownShops = filteredShops(shopCat);
+      if (!shownShops.length) {
+        listEl.appendChild(el("p", "msg", "No shops in this category yet."));
+        return;
+      }
+      shownShops.forEach(function (s) {
+        var card = el("div", "shop-row" + (s.enabled === false ? " off" : ""));
+        card.dataset.shopId = s.id;
+        var top = el("div", "shop-top");
+        top.appendChild(el("strong", "", s.name));
+        top.appendChild(el("span", "shop-badge" + (s.mode === "api" ? " api" : ""), s.mode === "api" ? "auto API" : (s.mode === "browser" ? "browser" : "link/manual")));
+        if (!s.builtin) top.appendChild(el("span", "shop-badge", "custom"));
+        if (s.enabled === false) top.appendChild(el("span", "shop-badge", "off"));
+        card.appendChild(top);
+        var metaParts = [s.domain || "", s.category || "", s.location || ""].filter(Boolean);
+        if (metaParts.length) card.appendChild(el("div", "shop-meta", metaParts.join(" \u00b7 ")));
+        if (s.note) card.appendChild(el("div", "shop-meta", s.note));
+        var acts = el("div", "shop-acts");
+        var openUrl = shopSearchUrl(s, q);
+        if (openUrl) {
+          var a = link(openUrl, q ? "Search \u201c" + q.slice(0, 18) + "\u201d \u2197" : "Open \u2197", "");
+          acts.appendChild(a);
+        }
+        var toggleBtn = el("button", "", s.enabled === false ? "Enable" : "Disable"); toggleBtn.type = "button";
+        toggleBtn.addEventListener("click", function () {
+          edit.editShop(s.id, { enabled: s.enabled === false }).catch(function (e) { if ($("shop-msg")) $("shop-msg").textContent = e.message; });
+        });
+        acts.appendChild(toggleBtn);
+        var editBtn = el("button", "", "Edit"); editBtn.type = "button";
+        editBtn.addEventListener("click", function () {
+          shopEditId = s.id;
+          $("shop-form-title").textContent = "Edit shop: " + s.name;
+          $("shop-name").value = s.name;
+          $("shop-url").value = s.search_url || "";
+          $("shop-cat").value = s.category || "general";
+          $("shop-loc").value = s.location || "";
+          $("shop-note").value = s.note || "";
+          $("shop-save").textContent = "Save shop";
+          $("shop-cancel").hidden = false;
+          $("shop-name").focus();
+        });
+        acts.appendChild(editBtn);
+        if (!s.builtin) {
+          var rmBtn = el("button", "danger", "Remove"); rmBtn.type = "button";
+          rmBtn.addEventListener("click", function () {
+            edit.removeShop(s.id).catch(function (e) { if ($("shop-msg")) $("shop-msg").textContent = e.message; });
+          });
+          acts.appendChild(rmBtn);
+        }
+        card.appendChild(acts);
+        listEl.appendChild(card);
+      });
+    }
+    function resetShopForm() {
+      shopEditId = null;
+      if ($("shop-form-title")) $("shop-form-title").textContent = "Add custom shop";
+      if ($("shop-name")) $("shop-name").value = "";
+      if ($("shop-url")) $("shop-url").value = "";
+      if ($("shop-cat")) $("shop-cat").value = "general";
+      if ($("shop-loc")) $("shop-loc").value = "";
+      if ($("shop-note")) $("shop-note").value = "";
+      if ($("shop-save")) $("shop-save").textContent = "Add shop";
+      if ($("shop-cancel")) $("shop-cancel").hidden = true;
+    }
     function prodKey(p) {
       return String(p.url || ((p.store || "Save-On-Foods") + "|" + (p.rawName || p.name || ""))).toLowerCase();
     }
@@ -1338,12 +1579,22 @@
       return row;
     }
     function clone(x) { return JSON.parse(JSON.stringify(x)); }
-    function state() { return { items: clone(listItems()), removed: clone((remote && remote.removed) || []), archived: clone((remote && remote.archived) || []) }; }
+    function state() {
+      return {
+        items: clone(listItems()),
+        removed: clone((remote && remote.removed) || []),
+        archived: clone((remote && remote.archived) || []),
+        shops: clone((remote && remote.shops) || [])
+      };
+    }
     function save(next, done) {
       if (!fb) { say("Editing is not set up."); return Promise.reject(new Error("no database")); }
       say("Saving...");
       var history = ((remote && remote.log) || []).slice(-49).concat([{ at: new Date().toISOString(), what: done || "saved" }]);
-      return fb.fs.setDoc(fb.ref, { items: next.items, removed: next.removed.slice(-30), archived: next.archived, log: history, updated: fb.fs.serverTimestamp() })
+      var payload = { items: next.items, removed: next.removed.slice(-30), archived: next.archived, log: history, updated: fb.fs.serverTimestamp() };
+      if (Array.isArray(next.shops) && next.shops.length) payload.shops = next.shops;
+      else if (next.shops !== undefined) payload.shops = [];
+      return fb.fs.setDoc(fb.ref, payload)
         .then(function () { next.log = history; remote = next; remoteReady = true; saveCache(next); render(); say(done || "Saved. Everyone sees it now."); })
         .catch(function (e) { say(e.code === "permission-denied" ? "This Google account may not change the list." : "Not saved: " + e.message); throw e; });
     }
@@ -1373,7 +1624,7 @@
         else if (product) {
           var row = rowFrom(product);
           item.image = product.image; item.imageStore = product.store || "Save-On-Foods";
-          if (!b || product.live) item.row = row;
+          if (!b || product.live || product.manual) item.row = row;
           if (row.store && (row.product || row.price > 0)) item.pick = makePick(row);
         }
         s.items.push(item);
@@ -1442,6 +1693,105 @@
         if (i < 0) return Promise.reject(new Error("not on the list: " + name));
         delete s.items[i].pick;
         return save(s, s.items[i].name + ": no pick now.");
+      },
+      addPrice: function (name, info) {
+        var s = state(), i = indexOfName(s.items, name);
+        if (i < 0) return Promise.reject(new Error("not on the list: " + name));
+        info = info || {};
+        var st = String(info.store || "").trim().slice(0, 60);
+        if (!st) return Promise.reject(new Error("pick a shop"));
+        var pr = Number(info.price || 0);
+        var prod = String(info.product || s.items[i].name).trim().slice(0, 120);
+        var row = { store: st, product: prod, price: pr > 0 ? Math.round(pr * 100) / 100 : 0, seen: new Date().toLocaleDateString("en-CA"), note: String(info.note || "manual price").trim().slice(0, 120) };
+        if (info.size) row.size = String(info.size).trim().slice(0, 40);
+        if (https(info.url)) row.url = info.url.trim();
+        if (https(info.img)) row.img = info.img.trim();
+        if (!(row.price > 0)) row.none = row.note || "Check price in store";
+        var arr = Array.isArray(s.items[i].extraRows) ? s.items[i].extraRows.slice() : [];
+        var hit = -1;
+        for (var k = 0; k < arr.length; k++) {
+          if (arr[k].store.toLowerCase() === st.toLowerCase() && ((row.url && arr[k].url === row.url) || arr[k].product === prod)) { hit = k; break; }
+        }
+        if (hit >= 0) arr[hit] = row; else arr.push(row);
+        s.items[i].extraRows = arr;
+        if (!s.items[i].image && row.img) { s.items[i].image = row.img; s.items[i].imageStore = st; }
+        return save(s, s.items[i].name + ": saved " + st + " price.");
+      },
+      shops: filteredShops,
+      shopUrl: function (nameOrId, query) {
+        var want = String(nameOrId || "").trim().toLowerCase(), slug = shopSlug(want);
+        var found = allShops().filter(function (s) { return s.id.toLowerCase() === want || s.name.toLowerCase() === want || s.id.toLowerCase() === slug; })[0];
+        return found ? shopSearchUrl(found, query) : "";
+      },
+      addShop: function (info) {
+        info = info || {};
+        var nm = String(info.name || "").trim().slice(0, 60);
+        if (!nm) return Promise.reject(new Error("shop name is needed"));
+        var su = String(info.search_url || info.url || "").trim();
+        if (su && !https(su.replace(/\{q\}/g, "test"))) return Promise.reject(new Error("search URL must start with https://"));
+        var dom = String(info.domain || shopDomain(su)).trim().toLowerCase();
+        if (!su && dom) su = "https://" + dom;
+        if (!su) return Promise.reject(new Error("search URL (https://...) is needed"));
+        var id = shopSlug(info.id || nm);
+        var clash = allShops().filter(function (x) { return x.id === id || x.name.toLowerCase() === nm.toLowerCase(); })[0];
+        if (clash) return Promise.reject(new Error("shop already exists: " + clash.name));
+        var entry = {
+          id: id, name: nm, domain: dom, category: String(info.category || "general").trim().toLowerCase() || "general",
+          mode: "link", search_url: su, location: String(info.location || "").trim().slice(0, 80),
+          note: String(info.note || "").trim().slice(0, 160), enabled: info.enabled === undefined ? true : !!info.enabled, builtin: false
+        };
+        var pcSync = (editing && LIVE_URL && liveShops) ? liveFetch("/shops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) }, 4000).then(function (r) { if (r && Array.isArray(r.shops)) liveShops = r.shops; }).catch(function () {}) : Promise.resolve();
+        var s = state();
+        s.shops = (s.shops || []).filter(function (x) { return x && x.id !== id; }).concat([entry]);
+        return pcSync.then(function () { return save(s, "Shop added: " + nm); }).then(function () { renderShopsUI(); return entry; });
+      },
+      editShop: function (key, patch) {
+        patch = patch || {};
+        var want = String(key || "").trim().toLowerCase(), slug = shopSlug(want);
+        var cur = allShops().filter(function (x) { return x.id.toLowerCase() === want || x.name.toLowerCase() === want || x.id.toLowerCase() === slug; })[0];
+        if (!cur) return Promise.reject(new Error("shop not found: " + key));
+        var next = Object.assign({}, cur);
+        if (patch.name !== undefined) { var nm = String(patch.name).trim().slice(0, 60); if (!nm) return Promise.reject(new Error("shop name cannot be empty")); next.name = nm; }
+        if (patch.search_url !== undefined || patch.url !== undefined) {
+          var su = String(patch.search_url !== undefined ? patch.search_url : patch.url).trim();
+          if (su && !https(su.replace(/\{q\}/g, "test"))) return Promise.reject(new Error("search URL must start with https://"));
+          next.search_url = su;
+          if (patch.domain === undefined && su) next.domain = shopDomain(su);
+        }
+        if (patch.domain !== undefined) next.domain = String(patch.domain).trim().toLowerCase();
+        if (patch.category !== undefined) next.category = String(patch.category).trim().toLowerCase() || "general";
+        if (patch.location !== undefined) next.location = String(patch.location).trim().slice(0, 80);
+        if (patch.note !== undefined) next.note = String(patch.note).trim().slice(0, 160);
+        if (patch.enabled !== undefined) next.enabled = !!patch.enabled;
+        var pcSync = (editing && LIVE_URL && liveShops) ? liveFetch("/shops/" + encodeURIComponent(cur.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }, 4000).then(function (r) { if (r && Array.isArray(r.shops)) liveShops = r.shops; }).catch(function () {}) : Promise.resolve();
+        var s = state();
+        s.shops = (s.shops || []).filter(function (x) { return x && x.id !== cur.id; }).concat([next]);
+        return pcSync.then(function () { return save(s, "Shop updated: " + next.name); }).then(function () { renderShopsUI(); return next; });
+      },
+      removeShop: function (key) {
+        var want = String(key || "").trim().toLowerCase(), slug = shopSlug(want);
+        var cur = allShops().filter(function (x) { return x.id.toLowerCase() === want || x.name.toLowerCase() === want || x.id.toLowerCase() === slug; })[0];
+        if (!cur) return Promise.reject(new Error("shop not found: " + key));
+        if (cur.builtin) return Promise.reject(new Error("built-in shop cannot be removed; disable it instead"));
+        var pcSync = (editing && LIVE_URL && liveShops) ? liveFetch("/shops/" + encodeURIComponent(cur.id), { method: "DELETE" }, 4000).then(function (r) { if (r && Array.isArray(r.shops)) liveShops = r.shops; }).catch(function () {}) : Promise.resolve();
+        var s = state();
+        s.shops = (s.shops || []).filter(function (x) { return x && x.id !== cur.id; });
+        var inStatic = (window.BUYLIST_SHOPS || []).some(function (x) { return x && x.id === cur.id; });
+        if (inStatic && !liveShops) s.shops.push({ id: cur.id, name: cur.name, deleted: true });
+        return pcSync.then(function () { return save(s, "Shop removed: " + cur.name); }).then(function () { renderShopsUI(); return cur; });
+      },
+      searchApiStore: function (q, storeName) {
+        var term = String(q || "").trim();
+        var st = String(storeName || "Best Buy Canada").trim();
+        if (!term || term.length < 2) return Promise.reject(new Error("type at least 2 characters"));
+        return liveFetch("/search?q=" + encodeURIComponent(term) + "&stores=" + encodeURIComponent(st), {}, 15000).then(function (res) {
+          if (res && res.results && res.results.length) {
+            mergeLiveResults(res.results);
+            runAddSearch(false, undefined, true);
+          }
+          renderLiveBar($("live-status"), res.stores || {}, "", { refreshName: term });
+          return res;
+        });
       }
     };
     edit.show = function (name, storeName, which) {       // open an item and show this store in its big view
@@ -1471,8 +1821,26 @@
 
     function editControls(item) {
       var wrap = el("div", "owner"), bar = el("div", "edits"), boxEl = el("div", "editbox");
-      var rename = el("button", "tool", "Rename"), pic = el("button", "tool", "Picture"), keep = el("button", "tool", "Archive"), rm = el("button", "tool danger", "Remove");
-      rename.type = pic.type = keep.type = rm.type = "button";
+      var rename = el("button", "tool", "Rename"), pic = el("button", "tool", "Picture"), addp = el("button", "tool", "+ Price"), keep = el("button", "tool", "Archive"), rm = el("button", "tool danger", "Remove");
+      rename.type = pic.type = addp.type = keep.type = rm.type = "button";
+      addp.addEventListener("click", function () {
+        boxEl.textContent = "";
+        var sel = el("select"); sel.setAttribute("aria-label", "Shop");
+        populateStoreSelect(sel, "Memory Express");
+        var prod = el("input"); prod.type = "text"; prod.placeholder = "Product name"; prod.value = item.name; prod.maxLength = 120;
+        var g2 = el("div", "grid2");
+        var pr = el("input"); pr.type = "number"; pr.placeholder = "Price CAD"; pr.min = "0"; pr.step = "0.01"; pr.inputMode = "decimal";
+        var sz = el("input"); sz.type = "text"; sz.placeholder = "Size (optional)"; sz.maxLength = 40;
+        g2.appendChild(pr); g2.appendChild(sz);
+        var url = el("input"); url.type = "url"; url.placeholder = "Store product link (https://...)";
+        var img = el("input"); img.type = "url"; img.placeholder = "Picture link (optional https://...)";
+        var ok = el("button", "tool go", "Save price"); ok.type = "button";
+        ok.addEventListener("click", function () {
+          edit.addPrice(item.name, { store: sel.value, product: prod.value, price: pr.value, size: sz.value, url: url.value.trim(), img: img.value.trim() }).catch(function (e) { say(e.message); });
+        });
+        boxEl.appendChild(sel); boxEl.appendChild(prod); boxEl.appendChild(g2); boxEl.appendChild(url); boxEl.appendChild(img); boxEl.appendChild(ok);
+        sel.focus();
+      });
       keep.addEventListener("click", function () { edit.archive(item.name).catch(function (e) { say(e.message); }); });
       rm.addEventListener("click", function () {
         if (rm.dataset.sure) { edit.remove(item.name).catch(function (e) { say(e.message); }); return; }
@@ -1533,7 +1901,7 @@
         boxEl.appendChild(q); boxEl.appendChild(btns); boxEl.appendChild(liveBar); boxEl.appendChild(grid); boxEl.appendChild(url); boxEl.appendChild(ok);
         runPicSearch(true);
       });
-      bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(keep); bar.appendChild(rm);
+      bar.appendChild(rename); bar.appendChild(pic); bar.appendChild(addp); bar.appendChild(keep); bar.appendChild(rm);
       wrap.appendChild(bar); wrap.appendChild(boxEl);
       return wrap;
     }
@@ -1583,10 +1951,42 @@
     $("add-name").addEventListener("input", function () {
       addChoice = null; addManual = false; $("add-pick").textContent = ""; clearTimeout(addTimer); clearTimeout(addLiveTimer); stopLivePoll("add");
       var q = $("add-name").value.trim();
+      if ($("shops-panel") && !$("shops-panel").hidden) renderShopsUI();
       if (q.length >= 2) {
         addTimer = setTimeout(function () { runAddSearch(false); }, 150);
         if (LIVE_URL) addLiveTimer = setTimeout(function () { runLiveQuery("add", q, false, $("live-status"), function () { runAddSearch(false, undefined, true); }); }, 650);
       } else { addSeq++; $("edit-msg").textContent = ""; if ($("live-status")) $("live-status").hidden = true; }
+    });
+    if ($("manual-toggle")) $("manual-toggle").addEventListener("click", function () {
+      var box = $("manual-box"); box.hidden = !box.hidden;
+      if (!box.hidden) populateStoreSelect($("manual-store"));
+    });
+    if ($("manual-clear")) $("manual-clear").addEventListener("click", function () {
+      $("manual-store").value = ""; $("manual-product").value = ""; $("manual-price").value = ""; $("manual-size").value = ""; $("manual-url").value = "";
+    });
+    if ($("shops-toggle")) $("shops-toggle").addEventListener("click", function () {
+      var panel = $("shops-panel"); panel.hidden = !panel.hidden;
+      if (!panel.hidden) { renderShopsUI(); if (!shopsLoaded) loadLiveShops(); }
+    });
+    if ($("bb-live")) $("bb-live").addEventListener("click", function () {
+      var q = $("add-name").value.trim();
+      if (q.length < 2) { if ($("shop-msg")) $("shop-msg").textContent = "Type at least 2 characters in Name first."; return; }
+      edit.searchApiStore(q, "Best Buy Canada").catch(function () { if ($("shop-msg")) $("shop-msg").textContent = "PC live search: offline"; });
+    });
+    if ($("shop-cancel")) $("shop-cancel").addEventListener("click", resetShopForm);
+    if ($("shop-save")) $("shop-save").addEventListener("click", function () {
+      var info = {
+        name: $("shop-name").value.trim(),
+        search_url: $("shop-url").value.trim(),
+        category: $("shop-cat").value,
+        location: $("shop-loc").value.trim(),
+        note: $("shop-note").value.trim()
+      };
+      var p = shopEditId ? edit.editShop(shopEditId, info) : edit.addShop(info);
+      p.then(function () {
+        if ($("shop-msg")) $("shop-msg").textContent = shopEditId ? "Shop saved." : "Custom shop added.";
+        resetShopForm();
+      }).catch(function (e) { if ($("shop-msg")) $("shop-msg").textContent = e.message; });
     });
     $("add-name").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
@@ -1600,14 +2000,31 @@
       e.preventDefault(); clearTimeout(addTimer); clearTimeout(addLiveTimer); stopLivePoll("add");
       var name = $("add-name").value.trim(), vi = $("add-vi").value, url = $("add-url").value.trim();
       if (!name) { say("a name is needed"); return; }
-      var ready = (https(url) || addChoice) ? Promise.resolve(addChoice) : allProducts().then(function (products) {
+      var mStore = $("manual-store") ? $("manual-store").value.trim() : "";
+      var manualProd = null;
+      if (mStore) {
+        var mPrice = Number(($("manual-price") && $("manual-price").value) || 0);
+        var mUrl = ($("manual-url") && $("manual-url").value.trim()) || "";
+        var mSize = ($("manual-size") && $("manual-size").value.trim()) || "";
+        var mProd = ($("manual-product") && $("manual-product").value.trim()) || name;
+        manualProd = {
+          store: mStore, rawName: mProd, name: mProd + (mSize ? " (" + nb(mSize) + ")" : ""),
+          size: mSize, price: mPrice > 0 ? Math.round(mPrice * 100) / 100 : 0,
+          image: https(url) ? url : "", thumb: https(url) ? url : "",
+          url: https(mUrl) ? mUrl : edit.shopUrl(mStore, name),
+          note: "manual price", none: mPrice > 0 ? "" : "Check price in store",
+          manual: true
+        };
+      }
+      var ready = manualProd ? Promise.resolve(manualProd) : ((https(url) || addChoice) ? Promise.resolve(addChoice) : allProducts().then(function (products) {
         var res = searchCatalog(products, name);
         return res.items[0] || null;
-      }).catch(function () { return null; });
+      }).catch(function () { return null; }));
       ready.then(function (choice) {
-        return edit.add(name, vi, choice, url);
+        return edit.add(name, vi, choice, manualProd ? "" : url);
       }).then(function () {
         addSeq++; $("addform").reset(); $("add-pick").textContent = ""; if ($("live-status")) $("live-status").hidden = true; addChoice = null; addManual = false;
+        if ($("manual-box")) $("manual-box").hidden = true;
       }).catch(function (err) { say(err.message); });
     });
 
@@ -1622,12 +2039,13 @@
         fs.onSnapshot(fb.ref, function (snap) { remote = snap.exists() ? snap.data() : null; remoteReady = true; saveCache(remote); render(); },
           function (e) { console.warn("list not live:", e.code || e.message); if (!remoteReady) { remoteReady = true; render(); } });
         auth.onAuthStateChanged(fb.auth, function (user) {
-          if (!user) { editing = false; render(); return; }
+          if (!user) { editing = false; liveShops = null; shopsLoaded = false; resetShopForm(); render(); return; }
           fs.getDoc(fs.doc(db, "private", "owner")).then(function () {
             editing = true; render(); $("signin-msg").textContent = "";
+            loadLiveShops();
             say("You can edit. Changes show on every phone.");
           }).catch(function () {
-            editing = false; render();
+            editing = false; liveShops = null; render();
             $("signin-msg").textContent = "This Google account may only look at the list.";
             auth.signOut(fb.auth);
           });
